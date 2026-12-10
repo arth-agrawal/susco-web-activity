@@ -64,5 +64,7 @@ export async function saveProfile(_state: FormResult, data: FormData): Promise<F
 
 export async function signOut() {
   await closeSession();
-  redirect("/account");
+  // Re-render /account in place: redirecting to the URL the form is already on
+  // leaves the action pending (seen with Next.js 16.2).
+  revalidatePath("/account");
 }

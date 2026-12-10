@@ -20,7 +20,9 @@ export async function logPurchase(_state: FormResult, data: FormData): Promise<F
   await recordPurchase(account.id, product, nonce);
   revalidatePath("/activity");
   revalidatePath("/u/" + account.handle);
-  redirect("/activity#activity");
+  // Each log lands on its own URL: a redirect back to the exact URL the form is on
+  // leaves the form stuck on "Saving…" (seen with Next.js 16.2).
+  redirect("/activity?logged=" + nonce + "#activity");
 }
 
 export async function removeLatest(data: FormData) {

@@ -8,7 +8,26 @@ Run npm ci and npm run dev, then open /account. Next.js development uses .susco-
 
 ## Shared deployment
 
-Set SUSCO_ACTIVITY_DB_URL and SUSCO_ACTIVITY_DB_TOKEN to a Turso/libSQL database for the hosting environment. Run npm run activity:migrate once with the same variables to initialize the tables. Use separate databases or credentials for preview and production. Hosted sessions use secure cookies. The account page offers the device collection if durable storage is unconfigured. Set up verified emails and account recovery before a public signup rollout.
+Accounts use **Turso** (hosted libSQL/SQLite), added through the Vercel Marketplace on the free Starter plan, region Mumbai (`bom1`):
+
+| Turso database | Connected to Vercel environments |
+| --- | --- |
+| `susco-activity-prod` | Production |
+| `susco-activity-dev` | Preview, Development |
+
+The integration sets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in each environment; the app reads them when `SUSCO_ACTIVITY_DB_URL` / `SUSCO_ACTIVITY_DB_TOKEN` are not set. Vercel functions run in `bom1` (see `vercel.json`) so each query stays in Mumbai. Manage both databases from the Vercel dashboard under Storage / Integrations → Turso.
+
+Product data does not live in the database: the catalogue stays a versioned file (`src/lib/data/catalogue/catalogue.generated.json`) built into static pages. The database holds accounts, sessions, sign-in attempt counters and logged purchases.
+
+To apply schema changes, pull an environment's variables to a file outside the repo and run the migration with them, then delete the file:
+
+```bash
+npx vercel env pull /tmp/susco-dev.env --environment=development --yes
+node --env-file=/tmp/susco-dev.env --experimental-strip-types scripts/activity/migrate.mjs
+rm /tmp/susco-dev.env
+```
+
+Hosted sessions use secure cookies. The account page offers the device collection if durable storage is unconfigured. Set up verified emails and account recovery before a public signup rollout.
 
 ## Comparison and evidence
 
