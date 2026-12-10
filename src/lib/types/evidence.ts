@@ -28,6 +28,14 @@ export type EvidenceItem = {
   verificationStatus: VerificationStatus;
   confidence: ConfidenceLevel;
   createdAt: string;
+  /** Evidence-method fields, present on catalogue evidence. */
+  metric?: "packaging_circularity" | "ingredients_sourcing" | "manufacturing_impact" | "ethics_claims";
+  /** 0–4 anchor this record supports. */
+  anchor?: number;
+  /** What the evidence covers. */
+  scope?: "product" | "brand" | "company";
+  /** Who stands behind it. */
+  level?: "independent" | "official" | "retailer";
 };
 
 export type EvidenceSearchEntity = {

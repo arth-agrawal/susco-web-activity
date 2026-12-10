@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Search, Sprout } from "lucide-react";
-import type { Product } from "@/lib/types/product";
+import type { ProductSummary } from "@/lib/data/product-summary";
 import type { SustainabilityBand } from "@/lib/types/scoring";
+
+type PhotoProduct = Pick<ProductSummary, "id" | "canonicalName" | "imageUrls">;
 import { RemoteProductPhoto } from "./remote-product-photo";
 
 export const price = (amount: number) =>
@@ -10,28 +12,22 @@ export const price = (amount: number) =>
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(amount);
-export const productImage = (product: Product) =>
-  product.id === "root-ritual-refill-shampoo"
-    ? "/images/susco-still-life.png"
-    : product.imageUrls[0];
+export const productImage = (product: PhotoProduct) => product.imageUrls[0];
 export function ProductPhoto({
   product,
   priority = false,
   className = "",
 }: {
-  product: Product;
+  product: PhotoProduct;
   priority?: boolean;
   className?: string;
 }) {
+  // Illustrative packshots for the fashion and food previews.
   const studioTiles: Record<string, [number, number]> = {
-    "root-ritual-refill-shampoo": [0, 0],
     "threadlane-organic-tee": [512, 0],
     "origin-cup-shade-grown-coffee": [0, 512],
-    "meadow-skin-gel-cleanser": [512, 512],
   };
   const additionalTiles: Record<string, [number, number]> = {
-    "auraa-daily-sun-fluid": [0, 0],
-    "loopkind-barrier-moisturizer": [512, 0],
     "reknit-compressive-leggings": [0, 512],
     "harvest-bar-nut-protein": [512, 512],
   };
@@ -64,9 +60,12 @@ export function ProductPhoto({
 export function Rating({
   band,
   numericScore,
+  coverage,
 }: {
   band: SustainabilityBand;
   numericScore?: number;
+  /** Shown for unscored products so the shopper sees how close it is. */
+  coverage?: number;
 }) {
   return (
     <span
@@ -81,7 +80,19 @@ export function Rating({
       ) : (
         <>
           <span aria-hidden="true" />
-          {band}
+          {band === "Insufficient Evidence"
+            ? coverage !== undefined
+              ? "Not scored"
+              : "Not enough evidence"
+            : band}
+          {coverage !== undefined && (
+            <em
+              className="rating-coverage"
+              title={`${coverage}% of the scoring weight has evidence`}
+            >
+              {coverage}% evidence
+            </em>
+          )}
         </>
       )}
     </span>

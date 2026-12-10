@@ -14,16 +14,25 @@ export type SustainabilityMetricKey =
   | "packaging_circularity"
   | "sourcing_people"
   | "claims_certifications"
-  | "evidence_transparency";
+  | "evidence_transparency"
+  | "ingredients_sourcing"
+  | "manufacturing_impact"
+  | "ethics_claims";
 
 export type SustainabilityMetric = {
   key: SustainabilityMetricKey;
   label: string;
   shortLabel: string;
   description: string;
-  score: number;
+  /** 0–100. Null when the metric has not been assessed (no evidence). */
+  score: number | null;
   weight: number;
+  /** 0–4 evidence anchor, for metrics scored with the evidence method. */
+  anchor?: number | null;
+  applicable?: boolean;
 };
+
+export type RatingMethod = "illustrative-five-metric" | "evidence-v1";
 
 export type RatingDimensionStatus =
   | "positive"
@@ -48,6 +57,7 @@ export type RatingDimensionKey =
   | "sourcing"
   | "animal_welfare"
   | "palm_oil_deforestation"
+  | "manufacturing"
   | "missing_data";
 
 export type ReasonCode =
@@ -78,7 +88,12 @@ export type SustainabilityRating = {
   entityType: RatingEntityType;
   entityId: string;
   ratingVersion: string;
+  method: RatingMethod;
   band: SustainabilityBand;
+  /** Assessed weight ÷ applicable weight, 0–100 (evidence method only). */
+  coverage?: number;
+  /** Overall computed even below the coverage threshold, never shown as a rating. */
+  provisionalScore?: number;
   numericScore?: number;
   metrics: SustainabilityMetric[];
   confidence: ConfidenceLevel;

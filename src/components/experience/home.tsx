@@ -9,6 +9,22 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getAllProducts } from "@/lib/services/product-service";
+import { toProductSummary } from "@/lib/data/product-summary";
+import { compareBySustainability } from "@/lib/search/search-products";
+import type { Product } from "@/lib/types/product";
+
+/** One product per brand, in the given order. */
+function onePerBrand(products: Product[], limit: number) {
+  const seen = new Set<string>();
+  const out: Product[] = [];
+  for (const p of products) {
+    if (seen.has(p.brandName)) continue;
+    seen.add(p.brandName);
+    out.push(p);
+    if (out.length === limit) break;
+  }
+  return out;
+}
 import { EditorialProductCard } from "./product-card";
 import { SectionHeading } from "./shared";
 
@@ -119,15 +135,24 @@ export function TrustBlock() {
   );
 }
 export function HomeExperience() {
-  const products = [
-    "root-ritual-refill-shampoo",
-    "threadlane-organic-tee",
-    "origin-cup-shade-grown-coffee",
-    "meadow-skin-gel-cleanser",
-  ].map((id) => getAllProducts().find((p) => p.id === id)!);
-  const affordable = getAllProducts()
-    .filter((p) => Math.min(...p.listings.map((l) => l.price)) <= 700)
-    .slice(0, 4);
+  const real = getAllProducts().filter(
+    (p) =>
+      p.rating.method === "evidence-v1" &&
+      p.listings.some((l) => l.availability === "In Stock") &&
+      !p.catalogue?.pageNotFound,
+  );
+  const ranked = [...real].sort(compareBySustainability);
+  const featured = onePerBrand(ranked, 4);
+  const featuredBrands = new Set(featured.map((p) => p.brandName));
+  const products = featured.map(toProductSummary);
+  const affordable = onePerBrand(
+    ranked.filter(
+      (p) =>
+        !featuredBrands.has(p.brandName) &&
+        Math.min(...p.listings.map((l) => l.price)) <= 700,
+    ),
+    4,
+  ).map(toProductSummary);
   return (
     <div className="wrap home-wrap">
       <section className="campaign-grid" aria-label="Featured discoveries">
@@ -211,20 +236,19 @@ export function HomeExperience() {
           <span>Checkout happens with the original store.</span>
         </p>
         <div className="retailer-names">
-          <span className="amazon-word">
-            amazon
-            <ArrowUpRight size={13} />
-          </span>
-          <span className="myntra-word">
-            Myntra
-            <ArrowUpRight size={13} />
-          </span>
-          <span className="nykaa-word">
-            Nykaa
+          <span className="brand-sites">
+            {
+              new Set(
+                real
+                  .flatMap((p) => p.listings.map((l) => l.seller))
+                  .filter((s) => s && s !== "Tata 1mg"),
+              ).size
+            }{" "}
+            brand websites
             <ArrowUpRight size={13} />
           </span>
           <span className="brand-sites">
-            & brand websites
+            & Tata 1mg
             <ArrowUpRight size={13} />
           </span>
         </div>
@@ -234,9 +258,9 @@ export function HomeExperience() {
       </div>
       <section className="featured-section">
         <SectionHeading
-          eyebrow="THE DISCOVERY EDIT"
-          title="Good finds. Worth a closer look."
-          href="/search"
+          eyebrow="BEST-EVIDENCED BEAUTY"
+          title="The most evidence behind them, so far."
+          href="/search?category=Beauty&sort=sustainability"
           link="Explore all"
         />
         <div className="product-grid">
@@ -308,7 +332,7 @@ export function HomeExperience() {
         <SectionHeading
           eyebrow="SMALL PRICE. SAME CURIOSITY."
           title="Finds under ₹700."
-          href="/search?maxPrice=700"
+          href="/search?maxPrice=700&sort=sustainability"
           link="See the edit"
         />
         <div className="product-grid">

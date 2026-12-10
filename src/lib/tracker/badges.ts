@@ -37,7 +37,7 @@ const BADGE_DEFINITIONS: Array<
       choices.some(
         (choice) =>
           choice.action === "saved" &&
-          choice.ratingAtTime.missingData.length > 0
+          (choice.ratingAtTime.missingData?.length ?? 0) > 0
       ),
   },
   {

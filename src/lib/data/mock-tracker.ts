@@ -30,12 +30,6 @@ function choice(
 
 export const mockUserChoices: UserChoice[] = [
   choice(
-    "root-ritual-refill-shampoo",
-    "bought",
-    "2026-06-09",
-    "Chose refill SKU after comparing two shampoo options."
-  ),
-  choice(
     "threadlane-organic-tee",
     "saved",
     "2026-06-10",
@@ -52,12 +46,6 @@ export const mockUserChoices: UserChoice[] = [
     "bought",
     "2026-06-12",
     "Ingredient evidence was stronger than usual snack options."
-  ),
-  choice(
-    "auraa-daily-sun-fluid",
-    "compared",
-    "2026-06-13",
-    "Useful ingredient disclosure, but packaging proof is still missing."
   ),
   choice(
     "civic-denim-recycled-jeans",

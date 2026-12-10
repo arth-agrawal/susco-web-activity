@@ -18,6 +18,7 @@ export const dimensionLabels: Record<RatingDimensionKey, string> = {
   sourcing: "Sourcing transparency",
   animal_welfare: "Animal welfare",
   palm_oil_deforestation: "Palm oil / deforestation",
+  manufacturing: "Manufacturing impact",
   missing_data: "Missing data",
 };
 

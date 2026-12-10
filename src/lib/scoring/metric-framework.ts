@@ -1,10 +1,24 @@
+/**
+ * The earlier illustrative five-metric framework, still used by the fashion
+ * and food preview products. Beauty products from the catalogue are scored
+ * with the evidence method in ./evidence-method.ts instead.
+ */
 import type {
   SustainabilityMetric,
   SustainabilityMetricKey,
 } from "@/lib/types/scoring";
 
-export const sustainabilityMetricDefinitions: Record<
+export type IllustrativeMetricKey = Extract<
   SustainabilityMetricKey,
+  | "materials_ingredients"
+  | "packaging_circularity"
+  | "sourcing_people"
+  | "claims_certifications"
+  | "evidence_transparency"
+>;
+
+export const sustainabilityMetricDefinitions: Record<
+  IllustrativeMetricKey,
   Omit<SustainabilityMetric, "score">
 > = {
   materials_ingredients: {
@@ -51,12 +65,9 @@ export const sustainabilityMetricDefinitions: Record<
 
 export const sustainabilityMetricOrder = Object.keys(
   sustainabilityMetricDefinitions,
-) as SustainabilityMetricKey[];
+) as IllustrativeMetricKey[];
 
-export type SustainabilityMetricScores = Record<
-  SustainabilityMetricKey,
-  number
->;
+export type SustainabilityMetricScores = Record<IllustrativeMetricKey, number>;
 
 export function assembleSustainabilityMetrics(
   scores: SustainabilityMetricScores,
@@ -71,7 +82,7 @@ export function calculateOverallScore(metrics: SustainabilityMetric[]) {
   const totalWeight = metrics.reduce((total, metric) => total + metric.weight, 0);
   return Math.round(
     metrics.reduce(
-      (total, metric) => total + metric.score * metric.weight,
+      (total, metric) => total + (metric.score ?? 0) * metric.weight,
       0,
     ) / totalWeight,
   );

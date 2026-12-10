@@ -1,5 +1,4 @@
 import { confidenceLevels } from "@/config/scoring";
-import { mockProducts } from "@/lib/data/mock-products";
 import { parsePriceIntent, tokenizeQuery } from "@/lib/search/query-parser";
 import type { ProductSearchFilters } from "@/lib/search/filters";
 import { compareRatings } from "@/lib/scoring/rating-utils";
@@ -46,7 +45,24 @@ function relevanceScore(product: Product, tokens: string[]) {
   }, 0);
 }
 
+/**
+ * Scored products first (highest score first), then unscored products by how
+ * much of the scoring weight has evidence. "Not scored" never counts as zero.
+ * Real catalogue products come before illustrative previews.
+ */
+export function compareBySustainability(a: Product, b: Product) {
+  const real = Number(b.rating.method === "evidence-v1") - Number(a.rating.method === "evidence-v1");
+  if (real !== 0) return real;
+  const as = a.rating.numericScore;
+  const bs = b.rating.numericScore;
+  if (as !== undefined && bs !== undefined) return bs - as;
+  if (as !== undefined) return -1;
+  if (bs !== undefined) return 1;
+  return (b.rating.coverage ?? 0) - (a.rating.coverage ?? 0);
+}
+
 export function searchProducts(
+  catalogue: Product[],
   filters: ProductSearchFilters = {}
 ): ProductSearchResult {
   const priceIntent = parsePriceIntent(filters.query);
@@ -57,7 +73,7 @@ export function searchProducts(
   };
   const tokens = tokenizeQuery(applied.query);
 
-  let products = mockProducts.filter((product) => {
+  let products = catalogue.filter((product) => {
     const tokenMatch =
       tokens.length === 0 ||
       tokens.some((token) => getSearchText(product).includes(token));
@@ -81,6 +97,9 @@ export function searchProducts(
     const maxMatch =
       applied.maxPrice === undefined ||
       getLowestPrice(product) <= applied.maxPrice;
+    const departmentMatch =
+      !applied.department || product.catalogue?.department === applied.department;
+    const groupMatch = !applied.group || product.catalogue?.groupId === applied.group;
 
     return (
       tokenMatch &&
@@ -89,13 +108,15 @@ export function searchProducts(
       ratingMatch &&
       confidenceMatch &&
       minMatch &&
-      maxMatch
+      maxMatch &&
+      departmentMatch &&
+      groupMatch
     );
   });
 
   products = products.sort((a, b) => {
     if (applied.sort === "sustainability") {
-      return compareRatings(b.rating.band, a.rating.band);
+      return compareBySustainability(a, b) || compareRatings(b.rating.band, a.rating.band);
     }
     if (applied.sort === "confidence") {
       return (

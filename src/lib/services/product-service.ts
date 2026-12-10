@@ -1,8 +1,5 @@
-import { getEvidenceForProduct } from "@/lib/data/mock-evidence";
-import {
-  getProductByIdOrSlug as lookupProduct,
-  mockProducts,
-} from "@/lib/data/mock-products";
+import "server-only";
+import { allProducts, evidenceForProduct, findProduct } from "@/lib/data/products";
 import type { ProductSearchFilters } from "@/lib/search/filters";
 import { searchProducts } from "@/lib/search/search-products";
 import { getSimilarProducts } from "@/lib/search/similarity";
@@ -11,35 +8,44 @@ import type { Product } from "@/lib/types/product";
 import type { SustainabilityRating } from "@/lib/types/scoring";
 
 export function getAllProducts(): Product[] {
-  return mockProducts;
+  return allProducts;
 }
 
 export function getProductByIdOrSlug(idOrSlug: string): Product | undefined {
-  return lookupProduct(idOrSlug);
+  return findProduct(idOrSlug);
 }
 
 export function getProductsByIds(ids: string[]): Product[] {
   return ids
-    .map((id) => lookupProduct(id))
+    .map((id) => findProduct(id))
     .filter((product): product is Product => Boolean(product));
 }
 
 export function searchProductsService(filters: ProductSearchFilters = {}) {
-  return searchProducts(filters);
+  return searchProducts(allProducts, filters);
 }
 
 export function getSimilarProductsService(productId: string, limit = 4) {
-  const product = lookupProduct(productId);
+  const product = findProduct(productId);
   if (!product) return [];
-  return getSimilarProducts(product, limit);
+  return getSimilarProducts(allProducts, product, limit);
+}
+
+/** Other listings in the same catalogue comparison group. */
+export function getComparisonGroupProducts(product: Product): Product[] {
+  const groupId = product.catalogue?.groupId;
+  if (!groupId) return [];
+  return allProducts.filter(
+    (p) => p.catalogue?.groupId === groupId && p.id !== product.id,
+  );
 }
 
 export function getProductEvidence(productId: string): EvidenceItem[] {
-  return getEvidenceForProduct(productId);
+  return evidenceForProduct(productId);
 }
 
 export function getProductRating(
   productId: string
 ): SustainabilityRating | undefined {
-  return lookupProduct(productId)?.rating;
+  return findProduct(productId)?.rating;
 }

@@ -16,6 +16,10 @@ export type ProductSearchFilters = {
   confidence?: ConfidenceLevel | "All";
   minPrice?: number;
   maxPrice?: number;
+  /** Catalogue department, e.g. "Skincare". */
+  department?: string;
+  /** Catalogue comparison group id, e.g. "C001". */
+  group?: string;
   sort?: SearchSortMode;
 };
 

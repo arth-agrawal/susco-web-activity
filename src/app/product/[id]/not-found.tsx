@@ -4,7 +4,7 @@ export default function ProductNotFound() {
     <div className="wrap page-section">
       <EmptyState
         title="This product isn’t in our collection yet."
-        description="Try another discovery from our preview catalog, or search for a category you’re curious about."
+        description="It may have been renamed or removed from the catalogue. Search for it, or browse a category you’re curious about."
       />
     </div>
   );

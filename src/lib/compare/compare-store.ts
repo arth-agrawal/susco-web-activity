@@ -1,5 +1,3 @@
-import { getProductsByIds } from "@/lib/services/product-service";
-import type { Product } from "@/lib/types/product";
 
 export const MAX_COMPARE = 4;
 const STORAGE_KEY = "susco-compare-ids";
@@ -100,10 +98,6 @@ export function getCompareUrl(ids?: string[]): string {
   const resolved = ids ?? getCompareSnapshot();
   if (resolved.length === 0) return "/compare";
   return `/compare?ids=${resolved.join(",")}`;
-}
-
-export function getCompareProducts(ids: string[]): Product[] {
-  return getProductsByIds(ids);
 }
 
 export function mergeCompareIds(urlIds: string[], storedIds?: string[]): string[] {

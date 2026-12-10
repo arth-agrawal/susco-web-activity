@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { getProfileByUsername, mockProfiles } from "@/lib/data/mock-users";
 import { getChoicesForUser } from "@/lib/data/mock-tracker";
 import { getProductsByIds } from "@/lib/services/product-service";
+import { toProductSummary } from "@/lib/data/product-summary";
 import { EditorialProductCard } from "@/components/experience/product-card";
 import { SectionHeading } from "@/components/experience/shared";
 export function generateStaticParams() {
@@ -75,7 +76,7 @@ export default async function ProfilePage({
       />
       <div className="product-grid">
         {products.map((p) => (
-          <EditorialProductCard key={p.id} product={p} />
+          <EditorialProductCard key={p.id} product={toProductSummary(p)} />
         ))}
       </div>
     </div>

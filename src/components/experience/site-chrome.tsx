@@ -17,11 +17,11 @@ import {
   Droplets,
   Shirt,
   Coffee,
-  Repeat2,
+  ShieldCheck,
   ArrowDownWideNarrow,
 } from "lucide-react";
 import { clearCompare, removeFromCompare } from "@/lib/compare/compare-store";
-import { getProductsByIds } from "@/lib/services/product-service";
+import { pickByIds, useProductSummaries } from "@/hooks/use-product-summaries";
 import { Notices, persist, useChoices, useCompare } from "./state";
 import { BrandLogo } from "./brand";
 import { SearchBox } from "./shared";
@@ -48,8 +48,8 @@ function CurrentBrowseRail() {
         ? params.get("category") ||
           (params.get("maxPrice") === "700"
             ? "budget"
-            : params.get("q") === "refill"
-              ? "refill"
+            : params.get("sort") === "sustainability"
+              ? "scored"
               : "all")
         : "";
   return <BrowseRail active={active} />;
@@ -99,12 +99,12 @@ function BrowseRail({ active }: { active: string }) {
           Under ₹700
         </Link>
         <Link
-          href="/search?q=refill"
-          className={active === "refill" ? "active" : ""}
-          aria-current={active === "refill" ? "page" : undefined}
+          href="/search?sort=sustainability"
+          className={active === "scored" ? "active" : ""}
+          aria-current={active === "scored" ? "page" : undefined}
         >
-          <Repeat2 size={16} />
-          Refill picks
+          <ShieldCheck size={16} />
+          Best evidence
         </Link>
       </div>
       <Link className="rail-approach" href="/about">
@@ -119,7 +119,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
   const ids = useCompare();
-  const products = getProductsByIds(ids);
+  const { products: summaries } = useProductSummaries(ids.length > 0);
+  const products = pickByIds(summaries, ids);
   const saved = useChoices().filter((c) => c.action === "saved").length;
   const links = [
     ["/search", "Discover"],
@@ -255,8 +256,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <div
         className={`preview-note ${products.length > 0 && path !== "/compare" ? "with-tray" : ""}`}
       >
-        <span className="tiny-dot" /> Design preview · illustrative products,
-        prices & ratings
+        <span className="tiny-dot" /> Beauty: real listings, prices as of 8 Dec
+        2026 · Fashion & food: illustrative previews
       </div>
       {products.length > 0 && path !== "/compare" && (
         <aside

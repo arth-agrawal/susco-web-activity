@@ -3,21 +3,52 @@ import Link from "next/link";
 import { useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import type { Product } from "@/lib/types/product";
+import type { ProductSummary } from "@/lib/data/product-summary";
 import { EditorialProductCard } from "./product-card";
 import { EmptyState } from "./shared";
 
-type Props = { products: Product[]; params: Record<string, string> };
-export function DiscoverExperience({ products, params }: Props) {
+type Props = {
+  products: ProductSummary[];
+  total: number;
+  page: number;
+  pages: number;
+  params: Record<string, string>;
+  groupName?: string;
+};
+const filterLabels: Record<string, string> = {
+  rating: "Rating",
+  confidence: "Confidence",
+  platform: "Store",
+  department: "Department",
+};
+export function DiscoverExperience({
+  products,
+  total,
+  page,
+  pages,
+  params,
+  groupName,
+}: Props) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const router = useRouter();
   const url = (key: string, value: string) => {
     const p = new URLSearchParams(params);
     if (value) p.set(key, value);
     else p.delete(key);
+    if (key !== "page") p.delete("page");
     return `/search?${p}`;
   };
+  const showDepartments = !params.category || params.category === "Beauty";
   const filters = [
+    ...(showDepartments
+      ? [
+          [
+            "department",
+            "Department",
+            ["All", "Skincare", "Haircare", "Bath & body", "Makeup"],
+          ],
+        ]
+      : []),
     [
       "rating",
       "Sustainability",
@@ -34,14 +65,20 @@ export function DiscoverExperience({ products, params }: Props) {
     [
       "platform",
       "Shop at",
-      ["All", "Amazon", "Myntra", "Nykaa", "Flipkart", "Brand Site", "ONDC"],
+      ["All", "Brand Site", "Tata 1mg", "Amazon", "Myntra", "Nykaa", "Flipkart"],
     ],
   ];
   const active = Object.entries(params).filter(
     ([key, value]) =>
-      ["rating", "confidence", "platform", "maxPrice", "minPrice"].includes(
-        key,
-      ) &&
+      [
+        "rating",
+        "confidence",
+        "platform",
+        "maxPrice",
+        "minPrice",
+        "department",
+        "group",
+      ].includes(key) &&
       value &&
       value !== "All",
   );
@@ -51,12 +88,18 @@ export function DiscoverExperience({ products, params }: Props) {
         <div>
           <p className="eyebrow">A MORE CONSIDERED EVERYDAY</p>
           <h1>
-            {params.q ? "Let’s take a closer look." : "Your next good find."}
+            {groupName
+              ? groupName
+              : params.q
+                ? "Let’s take a closer look."
+                : "Your next good find."}
           </h1>
           <p>
-            {params.q
-              ? `Exploring “${params.q}”`
-              : "Explore the things you love. Understand what goes into them."}
+            {groupName
+              ? "Every listing in this comparison group, side by side."
+              : params.q
+                ? `Exploring “${params.q}”`
+                : "Explore the things you love. Understand what goes into them."}
           </p>
         </div>
         <p className="discovery-tip">
@@ -87,6 +130,9 @@ export function DiscoverExperience({ products, params }: Props) {
           </div>
           <form action="/search" key={JSON.stringify(params)}>
             {params.q && <input type="hidden" name="q" value={params.q} />}
+            {params.group && (
+              <input type="hidden" name="group" value={params.group} />
+            )}
             <input
               type="hidden"
               name="category"
@@ -101,6 +147,17 @@ export function DiscoverExperience({ products, params }: Props) {
               <fieldset key={key as string}>
                 <legend>{label}</legend>
                 {(values as string[]).map((value) => (
+                  value === "All" ? (
+                    <label key={value}>
+                      <input
+                        type="radio"
+                        name={key as string}
+                        value=""
+                        defaultChecked={!params[key as string] || params[key as string] === "All"}
+                      />
+                      Any
+                    </label>
+                  ) : (
                   <label key={value}>
                     <input
                       type="radio"
@@ -110,8 +167,9 @@ export function DiscoverExperience({ products, params }: Props) {
                         (params[key as string] || "All") === value
                       }
                     />
-                    {value === "All" ? "Any" : value}
+                    {value === "Insufficient Evidence" ? "Not enough evidence" : value}
                   </label>
+                  )
                 ))}
               </fieldset>
             ))}
@@ -136,9 +194,9 @@ export function DiscoverExperience({ products, params }: Props) {
         <section aria-label="Product results">
           <div className="results-toolbar">
             <span className="result-count">
-              <strong>{products.length}</strong>{" "}
-              {products.length === 1 ? "discovery" : "discoveries"} ·
-              illustrative catalog
+              <strong>{total}</strong>{" "}
+              {total === 1 ? "discovery" : "discoveries"}
+              {pages > 1 && ` · page ${page} of ${pages}`}
             </span>
             <label>
               <span className="sr-only">Sort products</span>
@@ -147,7 +205,7 @@ export function DiscoverExperience({ products, params }: Props) {
                 onChange={(e) => router.push(url("sort", e.target.value))}
               >
                 <option value="relevance">Sort: Best match</option>
-                <option value="sustainability">Sustainability rating</option>
+                <option value="sustainability">Best evidence first</option>
                 <option value="confidence">Evidence confidence</option>
                 <option value="price_low">Price: Low to high</option>
                 <option value="price_high">Price: High to low</option>
@@ -162,7 +220,13 @@ export function DiscoverExperience({ products, params }: Props) {
                   aria-label={`Remove ${key} filter`}
                   href={url(key, "")}
                 >
-                  {key === "maxPrice" ? `Under ₹${value}` : value}
+                  {key === "maxPrice"
+                    ? `Under ₹${value}`
+                    : key === "minPrice"
+                      ? `From ₹${value}`
+                      : key === "group"
+                        ? groupName ?? "Comparison group"
+                        : `${filterLabels[key] ?? key}: ${value === "Insufficient Evidence" ? "Not enough evidence" : value}`}
                   <X size={11} />
                 </Link>
               ))}
@@ -181,9 +245,30 @@ export function DiscoverExperience({ products, params }: Props) {
           ) : (
             <EmptyState
               title="A little too specific?"
-              description="We don’t have a match in this small preview catalog yet. Try shampoo, cotton or coffee, or give your filters a little breathing room."
+              description="Nothing matches yet. Try sunscreen, shampoo or lip, or give your filters a little breathing room."
               action="Explore all products"
             />
+          )}
+          {pages > 1 && (
+            <nav className="results-pagination" aria-label="Result pages">
+              <Link
+                href={url("page", String(page - 1))}
+                aria-disabled={page <= 1}
+                tabIndex={page <= 1 ? -1 : undefined}
+              >
+                Previous
+              </Link>
+              <span>
+                Page {page} of {pages}
+              </span>
+              <Link
+                href={url("page", String(page + 1))}
+                aria-disabled={page >= pages}
+                tabIndex={page >= pages ? -1 : undefined}
+              >
+                Next
+              </Link>
+            </nav>
           )}
           <p className="catalog-note">
             A rating tells one part of the story. Confidence tells you how much

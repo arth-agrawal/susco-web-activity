@@ -12,11 +12,10 @@ import { Button } from "@/components/ui/button";
 import { useCompareTray } from "@/hooks/use-compare-tray";
 import {
   clearCompare,
-  getCompareProducts,
   mergeCompareIds,
   removeFromCompare,
 } from "@/lib/compare/compare-store";
-import { getAllProducts } from "@/lib/services/product-service";
+import { getAllProducts, getProductsByIds } from "@/lib/services/product-service";
 import type { Product } from "@/lib/types/product";
 import {
   getBestConfidenceProduct,
@@ -45,7 +44,7 @@ export function ComparePageContent({ initialUrlIds }: ComparePageContentProps) {
     }
   }, [compareIds, initialUrlIds, router]);
 
-  const products = getCompareProducts(compareIds);
+  const products = getProductsByIds(compareIds);
 
   function handleRemove(productId: string) {
     const next = removeFromCompare(productId);

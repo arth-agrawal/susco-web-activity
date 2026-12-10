@@ -4,6 +4,16 @@ import Image from "next/image";
 import { ImageOff } from "lucide-react";
 import { useState } from "react";
 
+/** Merchant CDNs already resize on request (see sizedImage), so these skip the optimiser. */
+const SELF_SIZING_HOSTS = ["cdn.shopify.com", "onemg.gumlet.io"];
+const selfSizing = (src: string) => {
+  try {
+    return SELF_SIZING_HOSTS.includes(new URL(src).hostname);
+  } catch {
+    return false;
+  }
+};
+
 export function RemoteProductPhoto({
   src,
   name,
@@ -32,7 +42,8 @@ export function RemoteProductPhoto({
     <Image
       className={className}
       src={src}
-      alt={`${name} — illustrative product photograph`}
+      alt={name}
+      unoptimized={selfSizing(src)}
       fill
       sizes="(max-width: 600px) 50vw, (max-width: 1000px) 40vw, 30vw"
       loading={priority ? "eager" : "lazy"}

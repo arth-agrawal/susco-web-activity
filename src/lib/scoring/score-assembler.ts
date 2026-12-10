@@ -42,6 +42,7 @@ export function assembleProductRating(
     entityType: "product",
     entityId: input.entityId,
     ratingVersion: "susco-v0.1-category-seed",
+    method: "illustrative-five-metric",
     band: input.band,
     numericScore: input.numericScore,
     metrics: input.metrics,

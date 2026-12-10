@@ -42,3 +42,7 @@ next-env.d.ts
 /dist/
 .vinext/
 .wrangler/
+
+# Source workbook for the catalogue import: kept out of the public repo.
+# Place it at data/catalogue/SusCo_Cosmetics_Catalogue_India.xlsx to re-run npm run catalogue:import.
+data/catalogue/*.xlsx

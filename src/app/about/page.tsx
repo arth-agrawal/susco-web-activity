@@ -3,20 +3,35 @@ import { ArrowRight, ArrowUpRight, Fingerprint } from "lucide-react";
 import { Rating } from "@/components/experience/shared";
 import type { SustainabilityBand } from "@/lib/types/scoring";
 import {
-  sustainabilityMetricDefinitions,
-  sustainabilityMetricOrder,
-} from "@/lib/scoring/metric-framework";
+  anchorLabels,
+  evidenceMetricDefinitions,
+  evidenceMetricOrder,
+  PUBLISH_COVERAGE_THRESHOLD,
+} from "@/lib/scoring/evidence-method";
+import { getAllProducts } from "@/lib/services/product-service";
+
 const bands: Array<[SustainabilityBand, string]> = [
-  ["Excellent", "85–100 · The strongest assessment band within a category."],
-  ["Strong", "70–84 · Positive evidence across important category factors."],
-  ["Moderate", "50–69 · A mixed picture with meaningful room to improve."],
-  ["Weak", "30–49 · Significant concerns within the available assessment."],
+  ["Excellent", "80–100 · Strong documented performance across the assessed metrics."],
+  ["Strong", "65–79 · Well-supported practice on most assessed metrics."],
+  ["Moderate", "45–64 · Partial performance, with clear room to improve."],
+  ["Weak", "0–44 · Limited documented practice in the evidence found so far."],
   [
     "Insufficient Evidence",
-    "Not enough reliable information to form a rating.",
+    `Less than ${PUBLISH_COVERAGE_THRESHOLD}% of the scoring weight has evidence, so no overall score is published.`,
   ],
 ];
+
+const registries: Array<[string, string]> = [
+  ["PETA Beauty Without Bunnies", "https://crueltyfree.peta.org/"],
+  ["Leaping Bunny", "https://www.leapingbunny.org/"],
+  ["COSMOS certified products", "https://www.cosmos-standard.org/en/databases/products-directory/"],
+  ["Open Beauty Facts", "https://world.openbeautyfacts.org/"],
+];
+
 export default function AboutPage() {
+  const beauty = getAllProducts().filter((p) => p.rating.method === "evidence-v1");
+  const scored = beauty.filter((p) => p.rating.numericScore !== undefined).length;
+  const brands = new Set(beauty.map((p) => p.brandName)).size;
   return (
     <div className="wrap page-section">
       <section className="approach-hero">
@@ -90,9 +105,10 @@ export default function AboutPage() {
             invite more questions.
           </p>
           <p style={{ marginTop: 20 }}>
-            Materials matter for clothing. Ingredients and packaging matter for
-            personal care. Sourcing matters for food. Category-specific criteria
-            help keep comparisons meaningful.
+            Bands apply to beauty products scored with the evidence method
+            below. A low score means little documented practice was found, not
+            that a product works badly. Fashion and food are illustrative
+            previews with example ratings.
           </p>
         </div>
         <div>
@@ -108,22 +124,35 @@ export default function AboutPage() {
       </section>
       <section className="metric-methodology" aria-labelledby="metric-method-title">
         <div className="metric-method-intro">
-          <p className="eyebrow">THE FIVE-METRIC SCORE</p>
+          <p className="eyebrow">THE BEAUTY EVIDENCE METHOD</p>
           <h2 id="metric-method-title">
-            Five numbers.
+            Four metrics.
             <br />
-            <i>One readable score.</i>
+            <i>Scored only from evidence.</i>
           </h2>
           <p>
-            Every product receives five 0–100 subscores. Each metric contributes
-            20% to the overall score. Criteria are normalized within the product
-            category so a shampoo is assessed against relevant shampoo evidence,
-            while a T-shirt uses relevant apparel evidence.
+            {beauty.length} beauty listings from {brands} brands are scored.
+            Each metric gets a 0–4 score from the evidence found:{" "}
+            {Object.entries(anchorLabels)
+              .map(([n, label]) => `${n} ${label.toLowerCase()}`)
+              .join(", ")}
+            . A metric without evidence is left blank (“not assessed”), never
+            counted as zero. The overall score is the weighted average of the
+            assessed metrics, and it is published only when at least{" "}
+            {PUBLISH_COVERAGE_THRESHOLD}% of the weight has evidence. Today{" "}
+            {scored} of {beauty.length} listings reach that bar.
+          </p>
+          <p>
+            Independent evidence (a registry such as PETA or COSMOS) outranks
+            the brand’s own statements for the same metric. Brand-wide
+            evidence counts for every product of that brand and is labelled as
+            such. Confidence is High only when every assessed metric has
+            independent evidence.
           </p>
         </div>
         <div className="metric-method-list">
-          {sustainabilityMetricOrder.map((key, index) => {
-            const metric = sustainabilityMetricDefinitions[key];
+          {evidenceMetricOrder.map((key, index) => {
+            const metric = evidenceMetricDefinitions[key];
             return (
               <article key={key}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
@@ -138,39 +167,19 @@ export default function AboutPage() {
         </div>
         <div className="method-sources">
           <p>
-            The framework is informed by lifecycle, circularity, supply-chain,
-            certification, and product-claim guidance. This prototype does not
-            claim formal alignment or certification.
+            Evidence comes from each product’s own store page (ingredient
+            lists, pack statements, claims), brand pages, and public
+            registries. Leaping Bunny’s directory could not be searched
+            automatically, so it is not yet counted. This is not a
+            certification, and SusCo does not claim formal alignment with any
+            standard.
           </p>
           <div>
-            <a
-              href="https://green-forum.ec.europa.eu/green-business/environmental-footprint-methods/pef-method_en"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              EU Product Environmental Footprint <ArrowUpRight size={13} />
-            </a>
-            <a
-              href="https://www.ellenmacarthurfoundation.org/topics/circular-economy-introduction/overview"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Circular economy principles <ArrowUpRight size={13} />
-            </a>
-            <a
-              href="https://www.oecd.org/en/topics/sub-issues/due-diligence-guidance-for-responsible-business-conduct/responsible-garment-and-footwear-supply-chains.html"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              OECD supply-chain due diligence <ArrowUpRight size={13} />
-            </a>
-            <a
-              href="https://wedocs.unep.org/handle/20.500.11822/22180"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              UNEP product claims guidance <ArrowUpRight size={13} />
-            </a>
+            {registries.map(([name, href]) => (
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer">
+                {name} <ArrowUpRight size={13} />
+              </a>
+            ))}
           </div>
         </div>
       </section>
@@ -188,7 +197,7 @@ export default function AboutPage() {
             [
               "01",
               "Sources you can follow.",
-              "Our evidence model records the source, publication date, evidence tier and assessment context.",
+              "Every evidence record links to where it was read, with the date it was checked, who stands behind it, and whether it covers the product or the whole brand.",
             ],
             [
               "02",
@@ -219,11 +228,11 @@ export default function AboutPage() {
         {[
           [
             "Do I buy products on SusCo?",
-            "You discover and compare here, then follow a clearly named link to Amazon, Myntra, Nykaa, another retailer or the original brand website. The retailer handles checkout, payment, delivery and returns. SusCo has no shopping cart. In this preview, available links open retailer homepages rather than exact product listings.",
+            "You discover and compare here, then follow a clearly named link to the product’s own page on the brand’s website or Tata 1mg. The store handles checkout, payment, delivery and returns. SusCo has no shopping cart and is not paid for these links.",
           ],
           [
             "Are the ratings and prices live?",
-            "This is an interactive design preview with an illustrative 12-product catalog. Brands, ratings, evidence and example prices demonstrate the experience. Live retailer connections, verified product evidence and a validated scoring methodology are not connected yet.",
+            "Beauty prices and stock are a snapshot taken on 8 Dec 2026 from each store, so check the store for today’s price. Beauty scores come from evidence checked in December 2026 and are refreshed when the catalogue is re-imported. Fashion and food are illustrative previews: their brands, ratings and prices are examples.",
           ],
           [
             "What does evidence confidence mean?",
@@ -249,8 +258,9 @@ export default function AboutPage() {
         ))}
       </section>
       <p className="soft-note" style={{ marginTop: 35 }}>
-        This preview demonstrates the interface and evidence model. It is not a
-        certification, environmental guarantee, or endorsement of a retailer.
+        SusCo ratings describe the evidence we could find. They are not a
+        certification, an environmental guarantee, or an endorsement of a
+        brand or store.
       </p>
     </div>
   );

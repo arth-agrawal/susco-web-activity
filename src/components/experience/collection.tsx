@@ -3,8 +3,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Download, Sprout } from "lucide-react";
 import { toggleChoice, removeChoice } from "@/lib/tracker/tracker-store";
-import { getAllProducts } from "@/lib/services/product-service";
-import type { Product } from "@/lib/types/product";
+import { useProductSummaries } from "@/hooks/use-product-summaries";
+import type { ProductSummary } from "@/lib/data/product-summary";
 import { EditorialProductCard } from "./product-card";
 import { EmptyState } from "./shared";
 import { notify, persist, useChoices } from "./state";
@@ -12,12 +12,13 @@ import type { UserChoiceAction } from "@/lib/types/tracker";
 export function CollectionExperience() {
   const choices = useChoices();
   const [tab, setTab] = useState<UserChoiceAction>("saved");
-  const products = getAllProducts().filter((p) =>
+  const { products: all } = useProductSummaries(choices.length > 0);
+  const products = (all ?? []).filter((p) =>
     choices.some((c) => c.productId === p.id && c.action === tab),
   );
   const bought = choices.filter((c) => c.action === "bought");
   const considered = new Set(choices.map((c) => c.productId)).size;
-  function log(product: Product, action: UserChoiceAction) {
+  function log(product: ProductSummary, action: UserChoiceAction) {
     persist(() => {
       const added = toggleChoice(product.id, action, product.rating);
       if (added)
@@ -32,7 +33,7 @@ export function CollectionExperience() {
     });
   }
   function download() {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><rect width="1080" height="1080" fill="#173f35"/><text x="90" y="145" fill="#dfecab" font-size="56" font-family="sans-serif">susco.</text><text x="90" y="305" fill="#f7f7f0" font-size="63" font-family="Georgia">A little more considered.</text><text x="90" y="455" fill="#dfecab" font-size="110" font-family="Georgia">${considered}</text><text x="90" y="510" fill="#f7f7f0" font-size="30" font-family="sans-serif">products in my story</text><text x="90" y="660" fill="#dfecab" font-size="90" font-family="Georgia">${bought.length}</text><text x="90" y="715" fill="#f7f7f0" font-size="30" font-family="sans-serif">choices I manually logged</text><path d="M90 845h900" stroke="#78917a"/><text x="90" y="920" fill="#f7f7f0" font-size="24" font-family="sans-serif">Personal log · illustrative catalog · no impact claims</text><text x="90" y="977" fill="#b7c9a6" font-size="22" font-family="sans-serif">${new Date().toLocaleDateString("en-IN")}</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><rect width="1080" height="1080" fill="#173f35"/><text x="90" y="145" fill="#dfecab" font-size="56" font-family="sans-serif">susco.</text><text x="90" y="305" fill="#f7f7f0" font-size="63" font-family="Georgia">A little more considered.</text><text x="90" y="455" fill="#dfecab" font-size="110" font-family="Georgia">${considered}</text><text x="90" y="510" fill="#f7f7f0" font-size="30" font-family="sans-serif">products in my story</text><text x="90" y="660" fill="#dfecab" font-size="90" font-family="Georgia">${bought.length}</text><text x="90" y="715" fill="#f7f7f0" font-size="30" font-family="sans-serif">choices I manually logged</text><path d="M90 845h900" stroke="#78917a"/><text x="90" y="920" fill="#f7f7f0" font-size="24" font-family="sans-serif">Personal log · no impact claims</text><text x="90" y="977" fill="#b7c9a6" font-size="22" font-family="sans-serif">${new Date().toLocaleDateString("en-IN")}</text></svg>`;
     const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     const link = document.createElement("a");
     link.href = url;
@@ -190,7 +191,7 @@ export function CollectionExperience() {
           {["beauty", "fashion", "food"].map((category, i) => {
             const count = bought.filter(
               (c) =>
-                getAllProducts().find((p) => p.id === c.productId)
+                (all ?? []).find((p) => p.id === c.productId)
                   ?.categoryId === category,
             ).length;
             return (

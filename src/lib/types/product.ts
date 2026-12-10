@@ -25,6 +25,22 @@ export type ParentCompany = {
   reportRefs?: string[];
 };
 
+/** Present on products imported from the SusCo cosmetics catalogue workbook. */
+export type CatalogueMeta = {
+  listingId: string;
+  groupId: string;
+  comparisonGroup: string;
+  department: string;
+  range?: string;
+  variant?: string;
+  snapshotDate: string;
+  /** When the product page was last read for evidence. */
+  pageCheckedAt?: string;
+  /** The store page no longer shows this product (soft 404 or 404). */
+  pageNotFound?: boolean;
+  imageMatch: string;
+};
+
 export type Product = {
   id: string;
   canonicalName: string;
@@ -46,4 +62,5 @@ export type Product = {
   brandFactors: string[];
   createdAt: string;
   updatedAt: string;
+  catalogue?: CatalogueMeta;
 };

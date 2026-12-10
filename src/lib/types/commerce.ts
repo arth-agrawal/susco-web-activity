@@ -4,6 +4,7 @@ export type CommercePlatform =
   | "Nykaa"
   | "Myntra"
   | "Brand Site"
+  | "Tata 1mg"
   | "ONDC";
 
 export type ListingAvailability = "In Stock" | "Out of Stock" | "Unknown";

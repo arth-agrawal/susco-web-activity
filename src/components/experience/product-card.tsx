@@ -2,18 +2,20 @@
 
 import Link from "next/link";
 import { ArrowUpRight, Check, Heart, Plus } from "lucide-react";
-import type { Product } from "@/lib/types/product";
+import type { ProductSummary } from "@/lib/data/product-summary";
 import { addToCompare, removeFromCompare } from "@/lib/compare/compare-store";
 import { toggleChoice } from "@/lib/tracker/tracker-store";
 import { notify, persist, useChoices, useCompare } from "./state";
 import { price, ProductPhoto, Rating } from "./shared";
 import { MetricStrip } from "./scorecard";
 
+type CardProduct = ProductSummary;
+
 export function SaveButton({
   product,
   label = false,
 }: {
-  product: Product;
+  product: Pick<CardProduct, "id" | "canonicalName" | "rating">;
   label?: boolean;
 }) {
   const saved = useChoices().some(
@@ -38,7 +40,11 @@ export function SaveButton({
     </button>
   );
 }
-export function CompareButton({ product }: { product: Product }) {
+export function CompareButton({
+  product,
+}: {
+  product: Pick<CardProduct, "id" | "canonicalName">;
+}) {
   const selected = useCompare().includes(product.id);
   return (
     <button
@@ -64,13 +70,21 @@ export function CompareButton({ product }: { product: Product }) {
     </button>
   );
 }
+
+export function isPreview(product: Pick<CardProduct, "rating">) {
+  return product.rating.method !== "evidence-v1";
+}
+
 export function EditorialProductCard({
   product,
   priority = false,
 }: {
-  product: Product;
+  product: CardProduct;
   priority?: boolean;
 }) {
+  const preview = isPreview(product);
+  const lowest = Math.min(...product.listings.map((l) => l.price));
+  const inStock = product.listings.some((l) => l.availability === "In Stock");
   return (
     <article className="product-card">
       <div className="product-visual">
@@ -85,17 +99,28 @@ export function EditorialProductCard({
           <Rating
             band={product.rating.band}
             numericScore={product.rating.numericScore}
+            coverage={product.rating.coverage}
           />
         </div>
       </div>
       <div className="product-meta">
         <span>{product.brandName}</span>
-        <span>{product.rating.confidence} confidence</span>
+        {preview ? (
+          <span className="preview-tag">Illustrative preview</span>
+        ) : (
+          <span>{product.rating.confidence} confidence</span>
+        )}
       </div>
       <h3>
-        <Link href={`/product/${product.slug}`}>{product.canonicalName}</Link>
+        <Link href={`/product/${product.slug}`}>
+          {product.canonicalName}
+          {product.catalogue?.variant && (
+            <span className="sr-only">, {product.catalogue.variant}</span>
+          )}
+        </Link>
       </h3>
       <p className="product-reason">
+        {product.catalogue?.variant && <>{product.catalogue.variant} · </>}
         {product.rating.shortReason
           .replace(/seed products/g, "examples")
           .replace(/seed evidence/g, "illustrative evidence")
@@ -104,10 +129,14 @@ export function EditorialProductCard({
       <MetricStrip metrics={product.rating.metrics} compact />
       <div className="product-card-bottom">
         <div>
-          <strong>
-            {price(Math.min(...product.listings.map((l) => l.price)))}
-          </strong>
-          <span>example price</span>
+          <strong>{price(lowest)}</strong>
+          <span>
+            {preview
+              ? "example price"
+              : !inStock
+                ? "listed unavailable"
+                : `at ${product.listings[0]?.seller ?? "store"}`}
+          </span>
         </div>
         <CompareButton product={product} />
       </div>

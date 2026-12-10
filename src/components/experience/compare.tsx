@@ -3,8 +3,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Plus, X } from "lucide-react";
 import { clearCompare, removeFromCompare } from "@/lib/compare/compare-store";
-import { getProductsByIds } from "@/lib/services/product-service";
+import { pickByIds, useProductSummaries } from "@/hooks/use-product-summaries";
 import { EmptyState, price, ProductPhoto, Rating } from "./shared";
+import { isPreview } from "./product-card";
 import { persist, useCompare } from "./state";
 export function CompareExperience({ initialIds }: { initialIds: string[] }) {
   const stored = useCompare();
@@ -13,7 +14,12 @@ export function CompareExperience({ initialIds }: { initialIds: string[] }) {
   const ids = Array.from(new Set([...(cleared ? [] : initialIds), ...stored]))
     .filter((id) => !removed.includes(id))
     .slice(0, 4);
-  const products = getProductsByIds(ids);
+  const { products: summaries, error } = useProductSummaries(ids.length > 0);
+  const products = pickByIds(summaries, ids);
+  const loading = ids.length > 0 && !summaries && !error;
+  const realAndPreview =
+    products.some(isPreview) && products.some((p) => !isPreview(p));
+  const sameMethod = new Set(products.map((p) => p.rating.method)).size <= 1;
   const remove = (id: string) =>
     persist(() => {
       removeFromCompare(id);
@@ -35,7 +41,11 @@ export function CompareExperience({ initialIds }: { initialIds: string[] }) {
           <Plus size={16} />
         </Link>
       </div>
-      {products.length === 0 ? (
+      {loading ? (
+        <p className="soft-note" style={{ marginTop: 35 }} aria-live="polite">
+          Loading your comparison…
+        </p>
+      ) : products.length === 0 ? (
         <div style={{ marginTop: 35 }}>
           <EmptyState
             title="Good choices deserve a closer look."
@@ -59,9 +69,13 @@ export function CompareExperience({ initialIds }: { initialIds: string[] }) {
             </button>
           </div>
           <p className="soft-note">
-            {new Set(products.map((p) => p.categoryId)).size > 1
-              ? "These products are from different categories. Each category uses different assessment criteria; rating bands are not directly equivalent."
-              : "A like-for-like comparison starts with the same category. All prices and assessments below are illustrative."}
+            {realAndPreview
+              ? "This mixes real catalogue listings with illustrative previews. Preview scores are examples and are not comparable with evidence-based scores."
+              : new Set(products.map((p) => p.categoryId)).size > 1
+                ? "These products are from different categories. Each category uses different assessment criteria; rating bands are not directly equivalent."
+                : products.every(isPreview)
+                  ? "All prices and assessments below are illustrative."
+                  : "Scores use the same four evidence metrics. Prices are store prices as listed on 8 Dec 2026 and may have changed."}
           </p>
           <div className="compare-table-scroll">
             <table className="compare-table">
@@ -112,18 +126,49 @@ export function CompareExperience({ initialIds }: { initialIds: string[] }) {
                         key={p.id}
                         band={p.rating.band}
                         numericScore={p.rating.numericScore}
+                        coverage={p.rating.coverage}
                       />
                     )),
                   ],
-                  ...products[0].rating.metrics.map((metric, metricIndex) => [
-                    metric.label,
-                    products.map((p) => (
-                      <span className="compare-metric" key={p.id}>
-                        <strong>{p.rating.metrics[metricIndex].score}</strong>
-                        <small>/100</small>
-                      </span>
-                    )),
-                  ]),
+                  ...(sameMethod
+                    ? products[0].rating.metrics.map((metric, metricIndex) => [
+                        metric.label,
+                        products.map((p) => {
+                          const m = p.rating.metrics[metricIndex];
+                          return (
+                            <span className="compare-metric" key={p.id}>
+                              {m.score === null ? (
+                                <small>Not assessed</small>
+                              ) : m.anchor != null ? (
+                                <>
+                                  <strong>{m.anchor}</strong>
+                                  <small>/4</small>
+                                </>
+                              ) : (
+                                <>
+                                  <strong>{m.score}</strong>
+                                  <small>/100</small>
+                                </>
+                              )}
+                            </span>
+                          );
+                        }),
+                      ])
+                    : []),
+                  ...(products.some((p) => p.rating.coverage !== undefined)
+                    ? [
+                        [
+                          "Evidence coverage",
+                          products.map((p) => (
+                            <span key={p.id}>
+                              {p.rating.coverage !== undefined
+                                ? `${p.rating.coverage}%`
+                                : "—"}
+                            </span>
+                          )),
+                        ],
+                      ]
+                    : []),
                   [
                     "Evidence confidence",
                     products.map((p) => (
@@ -131,11 +176,18 @@ export function CompareExperience({ initialIds }: { initialIds: string[] }) {
                     )),
                   ],
                   [
-                    "Example price from",
+                    "Price",
                     products.map((p) => (
-                      <strong key={p.id}>
-                        {price(Math.min(...p.listings.map((l) => l.price)))}
-                      </strong>
+                      <span key={p.id}>
+                        <strong>
+                          {price(Math.min(...p.listings.map((l) => l.price)))}
+                        </strong>{" "}
+                        <small>
+                          {isPreview(p)
+                            ? "example"
+                            : p.catalogue?.variant ?? "listed price"}
+                        </small>
+                      </span>
                     )),
                   ],
                   [
@@ -155,7 +207,7 @@ export function CompareExperience({ initialIds }: { initialIds: string[] }) {
                         {p.rating.missingData.length ? (
                           p.rating.missingData.map((x) => <li key={x}>{x}</li>)
                         ) : (
-                          <li>No additional gaps listed in the example.</li>
+                          <li>No gaps listed.</li>
                         )}
                       </ul>
                     )),
@@ -164,7 +216,13 @@ export function CompareExperience({ initialIds }: { initialIds: string[] }) {
                     "Store options",
                     products.map((p) => (
                       <span key={p.id}>
-                        {p.listings.map((l) => l.platform).join(" · ")}
+                        {p.listings
+                          .map((l) =>
+                            l.availability === "In Stock"
+                              ? l.seller ?? l.platform
+                              : `${l.seller ?? l.platform} (unavailable)`,
+                          )
+                          .join(" · ")}
                       </span>
                     )),
                   ],

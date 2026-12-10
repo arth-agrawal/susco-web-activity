@@ -1,5 +1,8 @@
-import type { SustainabilityRating } from "@/lib/types/scoring";
-import type { UserChoice, UserChoiceAction } from "@/lib/types/tracker";
+import type {
+  RatingSnapshot,
+  UserChoice,
+  UserChoiceAction,
+} from "@/lib/types/tracker";
 
 export const LOCAL_USER_ID = "local-user";
 const STORAGE_KEY = "susco-tracker-choices";
@@ -87,10 +90,17 @@ export function hasChoice(productId: string, action: UserChoiceAction): boolean 
 export function addChoice(
   productId: string,
   action: UserChoiceAction,
-  ratingAtTime: SustainabilityRating,
+  rating: RatingSnapshot,
   note?: string
 ): UserChoice {
   const existing = getChoicesSnapshot();
+  const ratingAtTime: RatingSnapshot = {
+    band: rating.band,
+    numericScore: rating.numericScore,
+    confidence: rating.confidence,
+    coverage: rating.coverage,
+    missingData: rating.missingData,
+  };
   const choice: UserChoice = {
     id: `${productId}-${action}-${Date.now()}`,
     userId: LOCAL_USER_ID,
@@ -122,7 +132,7 @@ export function removeChoice(
 export function toggleChoice(
   productId: string,
   action: UserChoiceAction,
-  ratingAtTime: SustainabilityRating,
+  ratingAtTime: RatingSnapshot,
   note?: string
 ): boolean {
   if (hasChoice(productId, action)) {

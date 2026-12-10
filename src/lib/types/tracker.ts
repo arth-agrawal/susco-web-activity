@@ -3,12 +3,19 @@ import type { Product } from "@/lib/types/product";
 
 export type UserChoiceAction = "saved" | "bought" | "avoided" | "compared";
 
+/** The rating as it stood when the choice was logged, kept small for localStorage. */
+export type RatingSnapshot = Pick<
+  SustainabilityRating,
+  "band" | "numericScore" | "confidence"
+> &
+  Partial<Pick<SustainabilityRating, "coverage" | "missingData">>;
+
 export type UserChoice = {
   id: string;
   userId: string;
   productId: string;
   action: UserChoiceAction;
-  ratingAtTime: SustainabilityRating;
+  ratingAtTime: RatingSnapshot;
   note?: string;
   createdAt: string;
 };

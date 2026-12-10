@@ -4763,3 +4763,94 @@
   background: linear-gradient(135deg, #edf6ff, #ffeadd);
   font-size: 12px;
 }
+
+/* Evidence method: unassessed metrics and coverage */
+.metric-strip-item.not-assessed .metric-strip-number {
+  color: #a3aeb6;
+}
+.metric-strip-item.not-assessed .metric-strip-track {
+  background: repeating-linear-gradient(90deg, #dce8f1 0 3px, transparent 3px 6px);
+}
+.metric-score-row small {
+  color: #8496a5;
+  font-weight: 400;
+}
+.metric-score-row.not-assessed strong {
+  color: #8496a5;
+  font-weight: 500;
+}
+.coverage-meter {
+  margin: 16px 0 12px;
+  display: grid;
+  gap: 5px;
+}
+.coverage-meter > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #3f566c;
+}
+.coverage-meter strong {
+  color: #193c59;
+  font-size: 12px;
+}
+.coverage-track {
+  position: relative;
+  display: block;
+  height: 5px;
+  border-radius: 20px;
+  background: #fff8;
+  box-shadow: inset 0 0 0 1px #6c829522;
+}
+.coverage-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #3d7fac;
+}
+.coverage-track > i {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: #193c59;
+}
+.coverage-meter small {
+  color: #6b8092;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.rating .rating-coverage {
+  font-weight: 500;
+  opacity: 0.8;
+}
+.preview-tag {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 2px 7px;
+  background: #fff2d4;
+  color: #786026;
+  font-size: 10px;
+  font-weight: 600;
+}
+.stock-note {
+  color: #8a4c34;
+  font-size: 11px;
+}
+.results-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin: 34px 0 10px;
+  font-size: 13px;
+}
+.results-pagination a {
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 8px 16px;
+}
+.results-pagination a[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.4;
+}
