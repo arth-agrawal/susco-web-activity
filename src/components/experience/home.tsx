@@ -317,8 +317,8 @@ export function HomeExperience() {
             <br />
             Come back when it feels right.
           </p>
-          <Link href="/tracker" className="pill-action dark">
-            Make it yours
+          <Link href="/activity" className="pill-action dark">
+            Open activity
             <span>
               <ArrowUpRight size={20} />
             </span>

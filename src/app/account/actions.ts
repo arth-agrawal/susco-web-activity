@@ -44,7 +44,8 @@ export async function authenticate(_state: FormResult, data: FormData): Promise<
   }
   await openSession(accountId);
   const item = field(data, "product");
-  redirect(findCatalogItem(item) ? "/activity?product=" + encodeURIComponent(item) + "#log" : "/activity");
+  if (findCatalogItem(item)) redirect("/activity?product=" + encodeURIComponent(item) + "#log");
+  redirect(field(data, "next") === "leaderboard" ? "/activity/leaderboard" : "/activity");
 }
 
 export async function saveProfile(_state: FormResult, data: FormData): Promise<FormResult> {
@@ -58,6 +59,7 @@ export async function saveProfile(_state: FormResult, data: FormData): Promise<F
   await savePreferences(account.id, name, instagram, data.has("public"), data.has("leaderboard"));
   revalidatePath("/account");
   revalidatePath("/activity");
+  revalidatePath("/activity/leaderboard");
   revalidatePath("/u/" + account.handle);
   return { success: "Profile saved." };
 }

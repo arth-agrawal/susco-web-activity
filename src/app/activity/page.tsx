@@ -1,16 +1,17 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
-import { Activity as ActivityIcon, ArrowRight, ArrowUpRight, Leaf, Settings, Trophy } from "lucide-react";
+import { Activity as ActivityIcon, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { currentAccount } from "@/lib/activity/session";
-import { readHistory, readLeaderboard, readMostRecentByGroup, readStats, readWeek } from "@/lib/activity/store";
+import { readHistory, readMostRecentByGroup, readStats, readWeek } from "@/lib/activity/store";
 import { displayMoney, displayPack, indiaTime, type Activity } from "@/lib/activity/model";
 import { findCatalogItem } from "@/lib/activity/catalog";
-import { Leaderboard } from "@/components/activity/leaderboard";
 import { PurchaseForm } from "@/components/activity/purchase-form";
 import { ShareStory } from "@/components/activity/share-story";
 import { removeLatest } from "./actions";
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: indiaTime });
+const weekDayFormat = new Intl.DateTimeFormat("en-IN", { weekday: "long", timeZone: indiaTime });
+const dayMs = 86_400_000;
 export const metadata = { title: "Shopping activity", robots: { index: false } };
 
 function PriceText({ price }: { price: number | null }) {
@@ -47,51 +48,65 @@ function TimelineEntry({ entry, newest }: { entry: Activity; newest: boolean }) 
   );
 }
 
-export default async function TrackerPage({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
-  const account = await currentAccount();
-  const { product } = await searchParams;
-  const initialItem = typeof product === "string" ? findCatalogItem(product) : undefined;
-  if (!account) return (
-    <div className="activity-wrap">
-      <section className="activity-hero">
-        <ActivityIcon size={36} className="text-[#e7fa95]" />
-        <h1 className="activity-heading max-w-2xl">Your shopping activity</h1>
-        <p className="activity-copy max-w-lg text-lg text-[#e2e9ce]">Log the products you buy, see how each switch compares with your last purchase, and share your weekly progress.</p>
-        <Link href={initialItem ? "/account?product=" + encodeURIComponent(initialItem.id) : "/account"} className="activity-button lime mt-5">Sign in or create an account <ArrowRight size={18} /></Link>
-      </section>
-      <Link href="/tracker" className="activity-back mt-5">Open your device-only collection <ArrowRight size={16} /></Link>
+function WeeklyRhythm({ days, start, now }: { days: number[]; start: number; now: number }) {
+  return (
+    <div className="activity-rhythm" aria-label="Purchases logged by day">
+      <ol>
+        {days.map((count, i) => {
+          const date = start + i * dayMs;
+          const day = weekDayFormat.format(date);
+          return (
+            <li key={day} data-logged={count > 0} data-today={date <= now && now < date + dayMs}>
+              <span aria-hidden="true">{day.slice(0, 3)}</span>
+              <strong aria-hidden="true">{count || "–"}</strong>
+              <span className="sr-only">{day}, {count} {count === 1 ? "purchase" : "purchases"} logged</span>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
-  const [{ now, start: week, stats }, lifetime, history, previous] = await Promise.all([
-    readWeek(account.id), readStats(account.id), readHistory(account.id), readMostRecentByGroup(account.id),
+}
+
+export default async function ActivityPage({ searchParams }: { searchParams: Promise<{ product?: string; log?: string }> }) {
+  const account = await currentAccount();
+  const { product, log } = await searchParams;
+  const initialItem = typeof product === "string" ? findCatalogItem(product) : undefined;
+  if (!account) return (
+    <section className="activity-hero">
+      <ActivityIcon size={36} className="text-[#e7fa95]" />
+      <h1 className="activity-heading max-w-2xl">Your shopping activity</h1>
+      <p className="activity-copy max-w-lg text-lg text-[#e2e9ce]">Log what you buy, see how each switch compares, and share your weekly progress.</p>
+      <Link href={initialItem ? "/account?product=" + encodeURIComponent(initialItem.id) : "/account"} className="activity-button lime mt-5">Sign in or create an account <ArrowRight size={18} /></Link>
+    </section>
+  );
+  const logging = Boolean(initialItem || log === "1");
+  const [{ now, start: week, stats, days }, lifetime, history, previous] = await Promise.all([
+    readWeek(account.id, true), readStats(account.id), readHistory(account.id),
+    logging ? readMostRecentByGroup(account.id) : [],
   ]);
-  const leaders = await readLeaderboard(now, account.handle);
-  const nextMonday = week + 7 * 86_400_000;
 
   return (
-    <div className="activity-wrap">
+    <>
       <section className="activity-hero">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="activity-hero-top">
           <div>
-            <p className="text-sm font-medium text-[#e7fa95]">@{account.handle}</p>
+            <p className="activity-period">Week of {dateFormat.format(week)}</p>
             <h1 className="activity-heading break-words">{account.display_name}&apos;s activity</h1>
-            <p className="activity-copy text-sm text-[#e2e9ce]">Week of {dateFormat.format(week)} · Resets {dateFormat.format(nextMonday)}</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <a href="#log" className="activity-button lime">Log a purchase <ArrowRight size={17} /></a>
-            <Link href="/account" className="activity-button hero-outline"><Settings size={17} /> Settings</Link>
-          </div>
+          {!logging && <Link href="/activity?log=1#log" className="activity-button lime"><Plus size={18} /> Log a purchase</Link>}
         </div>
-        <div className="activity-metrics mt-8">
+        <WeeklyRhythm days={days} start={week} now={now} />
+        <div className="activity-metrics activity-overview-metrics">
           <div><small>Routine switches</small><strong>{stats.swaps}</strong><p>{stats.purchases} purchases logged this week</p></div>
           <div><small>Estimated price difference</small><strong><PriceText price={stats.price} /></strong><p>All time · <PriceText price={lifetime.price} /> at listed prices</p></div>
-          <div><small>Primary plastic packaging</small><strong>{stats.plastic === null ? "Awaiting evidence" : Math.abs(stats.plastic) + " g " + (stats.plastic >= 0 ? "less" : "more")}</strong><p>Estimates use measured pack data when available</p></div>
+          {stats.plastic !== null && <div><small>Primary plastic packaging</small><strong>{Math.abs(stats.plastic)} g {stats.plastic >= 0 ? "less" : "more"}</strong><p>Compared using measured pack data</p></div>}
         </div>
       </section>
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 gap-6">
-          <PurchaseForm key={initialItem?.id ?? "search"} previous={previous} initialItem={initialItem} nonce={randomUUID()} />
+          {logging && <PurchaseForm key={initialItem?.id ?? "search"} previous={previous} initialItem={initialItem} nonce={randomUUID()} />}
           <section className="activity-card scroll-mt-24" id="activity">
             <h2 className="activity-title">Recent activity</h2>
             <p className="mt-1 text-sm text-stone-600">Your purchase details are private.</p>
@@ -100,11 +115,10 @@ export default async function TrackerPage({ searchParams }: { searchParams: Prom
           </section>
         </div>
         <aside className="grid min-w-0 gap-6">
-          <Leaderboard leaders={leaders} handle={account.handle} participating={Boolean(account.on_leaderboard)} />
           <section className="activity-card">
-            <div className="flex items-center gap-3"><span className="activity-icon"><Trophy size={20} /></span><h2 className="activity-title">Share your week</h2></div>
+            <h2 className="activity-title">Share your week</h2>
             <div className="activity-mini-story my-4">
-              <Leaf size={24} />
+              <span>{dateFormat.format(week)}</span>
               <strong>{stats.swaps} routine {stats.swaps === 1 ? "switch" : "switches"}</strong>
               <span>@{account.handle} · SusCo</span>
             </div>
@@ -116,6 +130,6 @@ export default async function TrackerPage({ searchParams }: { searchParams: Prom
           </section>
         </aside>
       </div>
-    </div>
+    </>
   );
 }

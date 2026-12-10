@@ -102,12 +102,15 @@ export function ShareStory(props: StoryProps) {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2">
-        <button className="activity-button secondary" type="button" disabled={pending} onClick={() => exportStory(true)}><Share2 size={16} /> Share story</button>
-        <button className="activity-button secondary" type="button" disabled={pending} onClick={() => exportStory(false)}><Download size={16} /> Download PNG</button>
-        {props.publicPath && <button className="activity-button secondary" type="button" onClick={copyLink}><Copy size={16} /> Copy profile link</button>}
-      </div>
-      {status && <p role="status" className="mt-2 break-all text-sm text-stone-600">{status}</p>}
+      <button className="activity-button" type="button" disabled={pending} onClick={() => exportStory(true)}><Share2 size={16} /> Share story</button>
+      <details className="activity-options mt-3">
+        <summary>More sharing options</summary>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button className="activity-button secondary" type="button" disabled={pending} onClick={() => exportStory(false)}><Download size={16} /> Download PNG</button>
+          {props.publicPath && <button className="activity-button secondary" type="button" onClick={copyLink}><Copy size={16} /> Copy profile link</button>}
+        </div>
+      </details>
+      {status && <p role="status" className="activity-copy break-words text-sm text-stone-600">{status}</p>}
     </div>
   );
 }

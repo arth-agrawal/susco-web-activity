@@ -171,10 +171,21 @@ export async function readStats(accountId: string, start = 0) {
   return typed<Stats>(rows[0])!;
 }
 
-export async function readWeek(accountId: string) {
+export async function readWeek(accountId: string, includeDays = false) {
   const now = Date.now();
   const start = startOfIndiaWeek(now);
-  return { now, start, stats: await readStats(accountId, start) };
+  const [stats, daily] = await Promise.all([
+    readStats(accountId, start),
+    includeDays ? query(`
+      SELECT CAST((created_at - ?) / 86400000 AS INTEGER) AS day, COUNT(*) AS total
+      FROM activity_purchases
+      WHERE user_id = ? AND created_at >= ? AND created_at < ? AND removed_at IS NULL
+      GROUP BY day
+    `, [start, accountId, start, start + 7 * 86_400_000]) : null,
+  ]);
+  const days = Array<number>(7).fill(0);
+  daily?.rows.forEach((row) => { days[Number(row.day)] = Number(row.total); });
+  return { now, start, stats, days };
 }
 
 export async function readLeaderboard(now: number, handle: string) {

@@ -19,6 +19,7 @@ export async function logPurchase(_state: FormResult, data: FormData): Promise<F
   if (data.get("confirm") !== "on") return { error: "Confirm that you bought this product." };
   await recordPurchase(account.id, product, nonce);
   revalidatePath("/activity");
+  revalidatePath("/activity/leaderboard");
   revalidatePath("/u/" + account.handle);
   // Each log lands on its own URL: a redirect back to the exact URL the form is on
   // leaves the form stuck on "Saving…" (seen with Next.js 16.2).
@@ -32,5 +33,6 @@ export async function removeLatest(data: FormData) {
   if (typeof id !== "string") return;
   await undoMostRecent(account.id, id);
   revalidatePath("/activity");
+  revalidatePath("/activity/leaderboard");
   revalidatePath("/u/" + account.handle);
 }

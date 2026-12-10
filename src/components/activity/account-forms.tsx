@@ -5,7 +5,7 @@ import { ArrowRight, Camera, LockKeyhole } from "lucide-react";
 import { authenticate, saveProfile, signOut } from "@/app/account/actions";
 import type { Account } from "@/lib/activity/store";
 
-export function AccountForm({ product }: { product: string }) {
+export function AccountForm({ product, leaderboard }: { product: string; leaderboard: boolean }) {
   const [signup, setSignup] = useState(false);
   const [state, action, pending] = useActionState(authenticate, {});
   return (
@@ -19,6 +19,7 @@ export function AccountForm({ product }: { product: string }) {
       <form action={action} className="mt-6 grid gap-4">
         <input type="hidden" name="mode" value={signup ? "signup" : "signin"} />
         <input type="hidden" name="product" value={product} />
+        {leaderboard && <input type="hidden" name="next" value="leaderboard" />}
         {signup && <>
           <label>Display name<input name="name" autoComplete="name" maxLength={50} required /></label>
           <label>SusCo handle<input name="handle" autoComplete="username" pattern="[a-zA-Z0-9_]{3,24}" required /><small>3–24 letters, numbers, or underscores.</small></label>

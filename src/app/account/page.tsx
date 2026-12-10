@@ -8,18 +8,18 @@ import { activityEnabled } from "@/lib/activity/database";
 export const metadata = { title: "Your account", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ product?: string; next?: string }> }) {
   if (!activityEnabled) return (
     <div className="activity-wrap activity-narrow">
       <section className="activity-card">
         <h1>Accounts are getting ready.</h1>
         <p className="activity-copy">You can still save products and keep a collection on this device.</p>
-        <Link href="/tracker" className="activity-button mt-5">Open my collection <ArrowRight size={17} /></Link>
+        <Link href="/activity/saved" className="activity-button mt-5">Open saved products <ArrowRight size={17} /></Link>
       </section>
     </div>
   );
   const account = await currentAccount();
-  const { product } = await searchParams;
+  const { product, next } = await searchParams;
   if (account) return (
     <div className="activity-wrap activity-narrow">
       <Link href="/activity" className="activity-back"><ArrowLeft size={16} /> My activity</Link>
@@ -45,7 +45,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <span className="flex items-center gap-2"><Sparkles size={17} /> Share when you choose</span>
           </div>
         </div>
-        <AccountForm product={typeof product === "string" && findCatalogItem(product) ? product : ""} />
+        <AccountForm product={typeof product === "string" && findCatalogItem(product) ? product : ""} leaderboard={next === "leaderboard"} />
       </div>
     </div>
   );

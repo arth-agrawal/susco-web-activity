@@ -2,28 +2,21 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  Heart,
-  Menu,
-  Search,
-  SlidersHorizontal,
   Sprout,
   X,
   Grid2X2,
   Droplets,
   Shirt,
   Coffee,
-  ShieldCheck,
-  ArrowDownWideNarrow,
-  UserRound,
 } from "lucide-react";
 import { clearCompare, removeFromCompare } from "@/lib/compare/compare-store";
 import { pickByIds, useProductSummaries } from "@/hooks/use-product-summaries";
-import { Notices, persist, useChoices, useCompare } from "./state";
+import { Notices, persist, useCompare } from "./state";
 import { BrandLogo } from "./brand";
 import { SearchBox } from "./shared";
 
@@ -42,17 +35,7 @@ function HeaderSearch() {
 function CurrentBrowseRail() {
   const params = useSearchParams();
   const path = usePathname();
-  const active =
-    path === "/"
-      ? "all"
-      : path === "/search"
-        ? params.get("category") ||
-          (params.get("maxPrice") === "700"
-            ? "budget"
-            : params.get("sort") === "sustainability"
-              ? "scored"
-              : "all")
-        : "";
+  const active = path === "/" ? "all" : path === "/search" ? params.get("category") || "all" : "";
   return <BrowseRail active={active} />;
 }
 function BrowseRail({ active }: { active: string }) {
@@ -91,22 +74,6 @@ function BrowseRail({ active }: { active: string }) {
           <Coffee size={16} />
           Food & drink
         </Link>
-        <Link
-          href="/search?maxPrice=700"
-          className={active === "budget" ? "active" : ""}
-          aria-current={active === "budget" ? "page" : undefined}
-        >
-          <ArrowDownWideNarrow size={16} />
-          Under ₹700
-        </Link>
-        <Link
-          href="/search?sort=sustainability"
-          className={active === "scored" ? "active" : ""}
-          aria-current={active === "scored" ? "page" : undefined}
-        >
-          <ShieldCheck size={16} />
-          Best evidence
-        </Link>
       </div>
       <Link className="rail-approach" href="/about">
         How we rate
@@ -125,99 +92,36 @@ export function SiteChrome({
   snapshotLabel: string;
 }) {
   const path = usePathname();
-  const [menu, setMenu] = useState(false);
+  const activity = /^\/(?:activity|account|tracker|u|profile)(?:\/|$)/.test(path);
   const ids = useCompare();
-  const { products: summaries } = useProductSummaries(ids.length > 0);
-  const products = pickByIds(summaries, ids);
-  const saved = useChoices().filter((c) => c.action === "saved").length;
-  const links = [
-    ["/search", "Discover"],
-    ["/categories", "Categories"],
-    ["/about", "Our approach"],
-  ];
+  const showTray = !activity && path !== "/compare" && ids.length > 0;
+  const { products: summaries } = useProductSummaries(showTray);
+  const products = showTray ? pickByIds(summaries, ids) : [];
   return (
-    <div className="susco-experience">
+    <div className={activity ? "susco-experience susco-experience--activity" : "susco-experience"}>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <div className="top-strip">
-        <span>
-          <span className="tiny-dot" /> Look closer. Choose better.
-        </span>
-        <span>
-          Independent by design <ArrowUpRight size={12} />
-        </span>
-      </div>
-      <header className="site-header">
+      <header className={activity ? "site-header site-header--activity" : "site-header"}>
         <Link className="wordmark" href="/" aria-label="SusCo home">
           <BrandLogo />
         </Link>
-        <div className="header-search">
-          <Suspense fallback={<SearchBox label="Site search" />}>
-            <HeaderSearch />
-          </Suspense>
-        </div>
-        <div className="header-actions">
-          <Link
-            href="/search"
-            className="icon-button"
-            aria-label="Open product search"
-          >
-            <Search size={20} />
-          </Link>
-          <Link
-            href="/compare"
-            className="icon-button compare-header"
-            aria-label={`Compare ${ids.length} products`}
-          >
-            <SlidersHorizontal size={19} />
-            {ids.length > 0 && <small>{ids.length}</small>}
-          </Link>
-          <Link
-            className="collection-link"
-            href="/tracker"
-            aria-label="My collection"
-          >
-            <Heart size={17} />
-            <span>My collection</span>
-            {saved > 0 && <small>{saved}</small>}
-          </Link>
-          <Link className="icon-button" href="/account" aria-label="Account">
-            <UserRound size={19} />
-          </Link>
-          <button
-            className="icon-button menu-button"
-            aria-expanded={menu}
-            aria-controls="mobile-navigation"
-            aria-label={menu ? "Close navigation" : "Open navigation"}
-            onClick={() => setMenu(!menu)}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-        </div>
-      </header>
-      <Suspense fallback={<BrowseRail active={path === "/" ? "all" : ""} />}>
-        <CurrentBrowseRail />
-      </Suspense>
-      {menu && (
-        <nav
-          id="mobile-navigation"
-          className="mobile-menu"
-          aria-label="Mobile navigation"
-        >
-          {[
-            ...links,
-            ["/compare", "Compare products"],
-            ["/tracker", "My collection"],
-            ["/activity", "Shopping activity"],
-            ["/account", "Account"],
-          ].map(([href, title]) => (
-            <Link key={href} href={href} onClick={() => setMenu(false)}>
-              {title}
-              <ArrowRight size={18} />
-            </Link>
-          ))}
+        {!activity && (
+          <div className="header-search">
+            <Suspense fallback={<SearchBox label="Site search" />}>
+              <HeaderSearch />
+            </Suspense>
+          </div>
+        )}
+        <nav className="section-switch" aria-label="Main navigation">
+          <Link href="/" aria-current={!activity ? "true" : undefined}>Discover</Link>
+          <Link href="/activity" aria-current={activity ? "true" : undefined}>Activity</Link>
         </nav>
+      </header>
+      {!activity && (
+        <Suspense fallback={<BrowseRail active={path === "/" ? "all" : ""} />}>
+          <CurrentBrowseRail />
+        </Suspense>
       )}
       <main id="main-content">{children}</main>
       <footer className="site-footer">
@@ -226,36 +130,20 @@ export function SiteChrome({
             <Link href="/" className="wordmark" aria-label="SusCo home">
               <BrandLogo />
             </Link>
-            <h2>
-              A considered choice.
-              <br />
-              <i>A little every day.</i>
-            </h2>
           </div>
           <div>
-            <p className="eyebrow">EXPLORE</p>
-            <Link href="/search">Discover products</Link>
-            <Link href="/categories">Browse categories</Link>
-            <Link href="/compare">Compare your finds</Link>
+            <p className="eyebrow">DISCOVER</p>
+            <Link href="/search">Browse products</Link>
+            <Link href="/categories">Categories</Link>
+            <Link href="/compare">Compare</Link>
+            <Link href="/about">How we rate</Link>
           </div>
           <div>
-            <p className="eyebrow">THE DETAILS</p>
-            <Link href="/about">Our approach</Link>
-            <Link href="/about#ratings">How ratings work</Link>
-            <Link href="/about#retailers">Shopping with SusCo</Link>
-          </div>
-          <div>
-            <p className="eyebrow">YOUR SPACE</p>
-            <Link href="/tracker">My collection</Link>
-            <Link href="/activity">Shopping activity</Link>
-            <Link href="/profile/aanya">
-              Example profile <ArrowUpRight size={13} />
-            </Link>
-            <span className="footer-note">
-              Thoughtful choices,
-              <br />
-              without the guilt.
-            </span>
+            <p className="eyebrow">ACTIVITY</p>
+            <Link href="/activity">Overview</Link>
+            <Link href="/activity/leaderboard">Leaderboard</Link>
+            <Link href="/activity/saved">Saved</Link>
+            <Link href="/account">Account</Link>
           </div>
         </div>
         <div className="footer-bottom">
@@ -267,13 +155,13 @@ export function SiteChrome({
           </span>
         </div>
       </footer>
-      <div
-        className={`preview-note ${products.length > 0 && path !== "/compare" ? "with-tray" : ""}`}
-      >
-        <span className="tiny-dot" /> Beauty: real listings, prices as of{" "}
-        {snapshotLabel} · Fashion & food: illustrative previews
-      </div>
-      {products.length > 0 && path !== "/compare" && (
+      {!activity && (
+        <div className={products.length ? "preview-note with-tray" : "preview-note"}>
+          <span className="tiny-dot" /> Beauty: real listings, prices as of{" "}
+          {snapshotLabel} · Fashion & food: illustrative previews
+        </div>
+      )}
+      {products.length > 0 && (
         <aside
           className="comparison-tray"
           aria-label="Selected comparison products"

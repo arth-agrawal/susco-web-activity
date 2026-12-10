@@ -1,6 +1,6 @@
 # Customer activity
 
-Account holders can open **Shopping activity** from My collection, or use **Log purchase** on a cosmetics product page. Account creation preserves the selected product. The saved collection at /tracker remains available on the device. Personal activity, purchase comparisons and public sharing settings use the account database.
+Use **Discover** for product scoring and **Activity** for your weekly overview, leaderboard and saved products. **Log purchase** on a cosmetics product page opens Activity with that product selected, and account creation preserves the selection. Older /tracker links open the Activity overview. The **Saved** view keeps the existing device-local collection. Personal activity, purchase comparisons and public sharing settings use the account database.
 
 ## Local preview
 
