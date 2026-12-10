@@ -115,7 +115,14 @@ function BrowseRail({ active }: { active: string }) {
   );
 }
 
-export function SiteChrome({ children }: { children: React.ReactNode }) {
+export function SiteChrome({
+  children,
+  snapshotLabel,
+}: {
+  children: React.ReactNode;
+  /** Date of the beauty price snapshot, e.g. "8 Dec 2026". */
+  snapshotLabel: string;
+}) {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
   const ids = useCompare();
@@ -256,8 +263,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <div
         className={`preview-note ${products.length > 0 && path !== "/compare" ? "with-tray" : ""}`}
       >
-        <span className="tiny-dot" /> Beauty: real listings, prices as of 8 Dec
-        2026 · Fashion & food: illustrative previews
+        <span className="tiny-dot" /> Beauty: real listings, prices as of{" "}
+        {snapshotLabel} · Fashion & food: illustrative previews
       </div>
       {products.length > 0 && path !== "/compare" && (
         <aside

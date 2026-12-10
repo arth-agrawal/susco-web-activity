@@ -6,6 +6,7 @@ import { clearCompare, removeFromCompare } from "@/lib/compare/compare-store";
 import { pickByIds, useProductSummaries } from "@/hooks/use-product-summaries";
 import { EmptyState, price, ProductPhoto, Rating } from "./shared";
 import { isPreview } from "./product-card";
+import { formatIsoDate } from "@/lib/utils/date";
 import { persist, useCompare } from "./state";
 export function CompareExperience({ initialIds }: { initialIds: string[] }) {
   const stored = useCompare();
@@ -20,6 +21,7 @@ export function CompareExperience({ initialIds }: { initialIds: string[] }) {
   const realAndPreview =
     products.some(isPreview) && products.some((p) => !isPreview(p));
   const sameMethod = new Set(products.map((p) => p.rating.method)).size <= 1;
+  const snapshot = products.find((p) => p.catalogue)?.catalogue?.snapshotDate;
   const remove = (id: string) =>
     persist(() => {
       removeFromCompare(id);
@@ -75,7 +77,7 @@ export function CompareExperience({ initialIds }: { initialIds: string[] }) {
                 ? "These products are from different categories. Each category uses different assessment criteria; rating bands are not directly equivalent."
                 : products.every(isPreview)
                   ? "All prices and assessments below are illustrative."
-                  : "Scores use the same four evidence metrics. Prices are store prices as listed on 8 Dec 2026 and may have changed."}
+                  : `Scores use the same four evidence metrics. Prices are store prices as listed${snapshot ? ` on ${formatIsoDate(snapshot)}` : ""} and may have changed.`}
           </p>
           <div className="compare-table-scroll">
             <table className="compare-table">

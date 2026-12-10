@@ -50,6 +50,7 @@ These mappings are SusCo's judgement. The workbook defines the anchor labels but
 | A documented take-back route the shopper can use (Plum #Empties4Good) | Packaging | 2 | Brand |
 | A pack-level statement about refill, plastic-free, recycled content or material on the product page | Packaging | 2 | Brand |
 | A general recyclability or recycled-material statement, or a plastic offset / "plastic positive" claim | Packaging | 1 | Brand |
+| A packaging sentence on the product's page that is repeated word-for-word on 3+ of the brand's pages (e.g. Lotus Herbals) | Packaging | 1 | Brand |
 | Listed as cruelty-free by PETA Beauty Without Bunnies (a signed assurance, not an audit) | Ethics | 2 | Independent, brand-wide |
 | PETA lists the company as testing on animals | Ethics | 0 | Independent, company-wide |
 | The product page says "cruelty-free" with no registry listing | Ethics | 1 | Brand |

@@ -153,10 +153,10 @@ function evidenceFor(r: CatalogueRecord): CatalogueEvidence[] {
         metric: "packaging_circularity",
         score: strong ? 2 : 1,
         level,
-        scope: p.repeated ? "brand" : "product",
+        scope: "product",
         claim: `Product page: “${p.excerpt}”`,
         summary: p.repeated
-          ? "The same sentence appears on several of the brand’s product pages, so it describes the brand’s packaging in general rather than this pack. Whether a pack is actually recycled depends on local collection."
+          ? "This sentence is on this product’s page, and the same wording appears on several of the brand’s other product pages, so it describes the brand’s packaging in general rather than this exact pack. Whether a pack is actually recycled depends on local collection."
           : strong
             ? "A statement about this product’s own format or pack. It is the brand’s description and has not been independently verified."
             : "A recyclability statement on the product page. Whether the pack is actually recycled depends on local collection.",

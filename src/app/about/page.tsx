@@ -9,6 +9,8 @@ import {
   PUBLISH_COVERAGE_THRESHOLD,
 } from "@/lib/scoring/evidence-method";
 import { getAllProducts } from "@/lib/services/product-service";
+import { catalogueSnapshotDate } from "@/lib/data/catalogue";
+import { formatIsoDate } from "@/lib/utils/date";
 
 const bands: Array<[SustainabilityBand, string]> = [
   ["Excellent", "80–100 · Strong documented performance across the assessed metrics."],
@@ -228,11 +230,11 @@ export default function AboutPage() {
         {[
           [
             "Do I buy products on SusCo?",
-            "You discover and compare here, then follow a clearly named link to the product’s own page on the brand’s website or Tata 1mg. The store handles checkout, payment, delivery and returns. SusCo has no shopping cart and is not paid for these links.",
+            "You discover and compare here, then follow a clearly named link to the product’s own page on the brand’s website or Tata 1mg. The store handles checkout, payment, delivery and returns. SusCo has no shopping cart.",
           ],
           [
             "Are the ratings and prices live?",
-            "Beauty prices and stock are a snapshot taken on 8 Dec 2026 from each store, so check the store for today’s price. Beauty scores come from evidence checked in December 2026 and are refreshed when the catalogue is re-imported. Fashion and food are illustrative previews: their brands, ratings and prices are examples.",
+            `Beauty prices and stock are a snapshot taken on ${formatIsoDate(catalogueSnapshotDate)} from each store, so check the store for today’s price. Beauty scores come from the evidence dated on each product page and are refreshed when the catalogue is re-imported. Fashion and food are illustrative previews: their brands, ratings and prices are examples.`,
           ],
           [
             "What does evidence confidence mean?",

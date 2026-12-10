@@ -212,7 +212,7 @@ export default async function ProductPage({
             })}
             <p className="retailer-note">
               {real
-                ? "You’ll continue to the store’s own product page in a new tab. Prices and stock change; the store’s page is the current source. SusCo is not paid for these links. Payment, delivery and returns are handled by the store."
+                ? "You’ll continue to the store’s own product page in a new tab. Prices and stock change; the store’s page is the current source. Payment, delivery and returns are handled by the store."
                 : "You’ll continue to the original store in a new tab. This preview links to retailer homepages; product availability and current prices are not verified. Payment, delivery and returns are handled by the retailer."}
             </p>
           </section>

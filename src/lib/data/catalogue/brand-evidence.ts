@@ -215,7 +215,7 @@ export const brandEvidence: Record<string, BrandEvidence[]> = {
 /** Known gaps or conflicts shown with the brand’s products. */
 export const brandNotes: Record<string, string[]> = {
   "Earth Rhythm": [
-    "The brand describes itself as PETA-approved, but PETA’s database had no Earth Rhythm entry when checked on 10 Dec 2026.",
+    "A 2021 Earth Rhythm article describes the brand as PETA-approved. No Earth Rhythm entry was found in PETA’s cruelty-free database when checked on 10 Dec 2026, so that claim is not credited here.",
   ],
   CeraVe: [
     "PETA lists CeraVe (L’Oréal) as “may not be cruelty-free”: the company has not signed PETA’s assurance.",
