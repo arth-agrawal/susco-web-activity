@@ -53,10 +53,14 @@ export function CollectionExperience() {
             made. Saved on this browser, just for you.
           </p>
         </div>
-        <Link href="/search" className="secondary-button">
-          Find something new
-          <ArrowUpRight size={16} />
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/search" className="secondary-button">
+            Find something new <ArrowUpRight size={16} />
+          </Link>
+          <Link href="/activity" className="secondary-button">
+            Shopping activity <ArrowUpRight size={16} />
+          </Link>
+        </div>
       </div>
       <div className="collection-stats">
         <div>

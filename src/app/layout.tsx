@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./experience.css";
+import "./activity.css";
 import { AppShell } from "@/components/layout/app-shell";
 import { siteConfig } from "@/config/site";
 

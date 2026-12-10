@@ -8,6 +8,7 @@ import {
   ChevronRight,
   CircleHelp,
   ShieldCheck,
+  ShoppingBag,
 } from "lucide-react";
 import {
   getAllProducts,
@@ -158,6 +159,9 @@ export default async function ProductPage({
           <div className="detail-actions">
             <SaveButton product={summary} label />
             <CompareButton product={summary} />
+            {meta && <Link href={"/activity?product=" + encodeURIComponent(product.id) + "#log"} className="secondary-button">
+              <ShoppingBag size={16} /> Log purchase
+            </Link>}
           </div>
           <section className="stores" aria-label="Where to buy">
             <div className="stores-title">

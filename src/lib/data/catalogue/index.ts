@@ -54,6 +54,7 @@ export type CatalogueRecord = {
   imageMatch: string;
   snapshotDate: string;
   sourceProductId: string | null;
+  primaryPackaging?: NonNullable<Product["catalogue"]>["primaryPackaging"];
   page: {
     checkedAt: string;
     notFound: boolean;
@@ -433,6 +434,7 @@ function toProduct(r: CatalogueRecord): { product: Product; evidence: EvidenceIt
         pageCheckedAt: r.page?.checkedAt,
         pageNotFound: r.page?.notFound,
         imageMatch: r.imageMatch,
+        primaryPackaging: r.primaryPackaging,
       },
     },
   };
