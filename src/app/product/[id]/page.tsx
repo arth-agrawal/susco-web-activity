@@ -31,6 +31,9 @@ import {
 import { MetricScorecard } from "@/components/experience/scorecard";
 import type { EvidenceItem } from "@/lib/types/evidence";
 
+// Every product page is built at deploy time; anything else is a real 404.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getAllProducts().map((p) => ({ id: p.slug }));
 }

@@ -7,6 +7,8 @@ import { getProductsByIds } from "@/lib/services/product-service";
 import { toProductSummary } from "@/lib/data/product-summary";
 import { EditorialProductCard } from "@/components/experience/product-card";
 import { SectionHeading } from "@/components/experience/shared";
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return mockProfiles.map((p) => ({ username: p.username }));
 }
