@@ -44,8 +44,13 @@ export async function generateMetadata({
   const product = getProductByIdOrSlug(id);
   if (!product) return {};
   const variant = product.catalogue?.variant ? ` (${product.catalogue.variant})` : "";
+  const fold = (s: string) =>
+    s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const name = fold(product.canonicalName).startsWith(fold(product.brandName))
+    ? product.canonicalName
+    : `${product.brandName} ${product.canonicalName}`;
   return {
-    title: `${product.brandName} ${product.canonicalName}${variant}`,
+    title: `${name}${variant}`,
     description: product.catalogue
       ? `${product.rating.numericScore !== undefined ? `SusCo score ${product.rating.numericScore}/100 (${product.rating.band})` : `Not yet scored: ${product.rating.coverage}% evidence coverage`}. See the evidence on packaging, ingredients, manufacturing and ethics.`
       : product.description,

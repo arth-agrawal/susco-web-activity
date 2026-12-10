@@ -84,7 +84,10 @@ for (const row of scoring) {
 const usedSlugs = new Set();
 const products = catalogue.map((row) => {
   const id = row["Listing ID"];
-  const variant = row["Pack or variant"] || null;
+  // Drop the variant when the listing title already states it ("Face Wash 50 ml" + "50 ml").
+  const rawVariant = row["Pack or variant"] || null;
+  const variant =
+    rawVariant && slugify(row["Exact listing title"]).includes(slugify(rawVariant)) ? null : rawVariant;
   const brandSlug = slugify(row.Brand);
   const titleSlug = slugify(row["Exact listing title"]);
   // Many titles already start with the brand ("Lakmē Blush & Glow…"); don't repeat it.
@@ -118,7 +121,12 @@ const products = catalogue.map((row) => {
           ingredients: page.ingredients ?? null,
           packaging: (page.packaging ?? [])
             .filter((p) => !isBoilerplate(row.Brand, p.line))
-            .map(({ kind, excerpt }) => ({ kind, excerpt })),
+            .map(({ kind, excerpt, line }) => ({
+              kind,
+              excerpt,
+              // Word-for-word on 3+ of the brand's pages: brand copy, not a pack statement.
+              repeated: (lineCounts.get(`${row.Brand}\u0000${line}`) ?? 0) >= 3,
+            })),
           selfClaims: page.selfClaims ?? [],
         }
       : null,

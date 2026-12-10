@@ -34,7 +34,7 @@ import type {
   SustainabilityRating,
 } from "@/lib/types/scoring";
 
-type PackagingStatement = { kind: string; excerpt: string };
+type PackagingStatement = { kind: string; excerpt: string; repeated?: boolean };
 type ReviewMetric = { score: number; evidence: string | null };
 export type CatalogueRecord = {
   listingId: string;
@@ -146,17 +146,20 @@ function evidenceFor(r: CatalogueRecord): CatalogueEvidence[] {
       });
     }
     page.packaging.forEach((p, i) => {
-      const strong = ["refill", "plastic-free", "recycled-content", "material"].includes(p.kind);
+      const strong =
+        !p.repeated && ["refill", "plastic-free", "recycled-content", "material"].includes(p.kind);
       out.push({
         id: id(`packaging-${i}`),
         metric: "packaging_circularity",
         score: strong ? 2 : 1,
         level,
-        scope: "product",
+        scope: p.repeated ? "brand" : "product",
         claim: `Product page: “${p.excerpt}”`,
-        summary: strong
-          ? "A statement about this product’s own format or pack. It is the brand’s description and has not been independently verified."
-          : "A recyclability statement on the product page. Whether the pack is actually recycled depends on local collection.",
+        summary: p.repeated
+          ? "The same sentence appears on several of the brand’s product pages, so it describes the brand’s packaging in general rather than this pack. Whether a pack is actually recycled depends on local collection."
+          : strong
+            ? "A statement about this product’s own format or pack. It is the brand’s description and has not been independently verified."
+            : "A recyclability statement on the product page. Whether the pack is actually recycled depends on local collection.",
         sourceName: pageSource,
         sourceUrl: r.productUrl,
         checkedAt: page.checkedAt,
@@ -388,7 +391,6 @@ function toProduct(r: CatalogueRecord): { product: Product; evidence: EvidenceIt
   const productFactors = [
     `Listed at ₹${r.priceInr.toLocaleString("en-IN")} by ${r.seller}${r.variant ? ` (${r.variant})` : ""} on ${formatDate(r.snapshotDate)}${r.inStock ? "" : ", marked unavailable"}.`,
     ...evidence.filter((e) => e.scope === "product").map((e) => e.claim),
-    ...(r.page?.notFound ? ["The product page no longer showed this product when checked."] : []),
   ];
   const brandFactors = [
     ...evidence.filter((e) => e.scope !== "product").map((e) => e.claim),

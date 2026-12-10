@@ -18,6 +18,7 @@ function looksLikeIngredient(token) {
   // "(and)" blends can be long; plain names are not
   if (t.length < 2 || t.length > (/\(and\)/i.test(t) ? 260 : 110)) return false;
   if (!/^[\p{Lu}\d(\[{"']/u.test(t)) return false; // INCI names start capitalised
+  if (/=>|[{}<>]|\*\*|\\n|":/.test(t)) return false; // page data or markup, not a name
   if (/[.!?]\s+\p{Lu}\p{Ll}+\s+\p{Ll}+/u.test(t)) return false; // a sentence
   if (/\b(you|your|we|our|helps?|skin|hair|apply|use|daily|reviews?|cart|shop|offer)\b/i.test(t))
     return false;
