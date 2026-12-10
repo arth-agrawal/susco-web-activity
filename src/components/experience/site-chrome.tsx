@@ -19,6 +19,7 @@ import {
   Coffee,
   ShieldCheck,
   ArrowDownWideNarrow,
+  UserRound,
 } from "lucide-react";
 import { clearCompare, removeFromCompare } from "@/lib/compare/compare-store";
 import { pickByIds, useProductSummaries } from "@/hooks/use-product-summaries";
@@ -181,6 +182,9 @@ export function SiteChrome({
             <span>My collection</span>
             {saved > 0 && <small>{saved}</small>}
           </Link>
+          <Link className="icon-button" href="/account" aria-label="Account">
+            <UserRound size={19} />
+          </Link>
           <button
             className="icon-button menu-button"
             aria-expanded={menu}
@@ -205,6 +209,8 @@ export function SiteChrome({
             ...links,
             ["/compare", "Compare products"],
             ["/tracker", "My collection"],
+            ["/activity", "Shopping activity"],
+            ["/account", "Account"],
           ].map(([href, title]) => (
             <Link key={href} href={href} onClick={() => setMenu(false)}>
               {title}
@@ -241,6 +247,7 @@ export function SiteChrome({
           <div>
             <p className="eyebrow">YOUR SPACE</p>
             <Link href="/tracker">My collection</Link>
+            <Link href="/activity">Shopping activity</Link>
             <Link href="/profile/aanya">
               Example profile <ArrowUpRight size={13} />
             </Link>

@@ -39,6 +39,8 @@ export type CatalogueMeta = {
   /** The store page no longer shows this product (soft 404 or 404). */
   pageNotFound?: boolean;
   imageMatch: string;
+  /** Measured primary plastic packaging for this exact pack, when sourced. */
+  primaryPackaging?: { plasticGrams: number; scope: "primary-packaging"; sourceUrl: string };
 };
 
 export type Product = {

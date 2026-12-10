@@ -14,9 +14,11 @@
     "deploy:vinext": "vinext-cloudflare deploy --config dist/server/wrangler.json",
     "test": "node --test --experimental-strip-types --no-warnings \"src/**/*.test.ts\"",
     "catalogue:collect": "node scripts/catalogue/collect-product-pages.mjs",
+    "activity:migrate": "node --experimental-strip-types scripts/activity/migrate.mjs",
     "catalogue:import": "node scripts/catalogue/import-catalogue.mjs"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "@vinext/cloudflare": "^1.0.0-beta.8",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
